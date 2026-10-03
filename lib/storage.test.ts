@@ -43,6 +43,44 @@ describe("saveEntries / loadEntries", () => {
     ).not.toThrow();
     spy.mockRestore();
   });
+
+  it("backfills a missing reason from a pre-redesign version as starting for the first entry and same-company after", () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        { id: "a", year: 2020, amount: 50000 },
+        { id: "b", year: 2021, amount: 60000 },
+      ])
+    );
+    expect(loadEntries()).toEqual([
+      { id: "a", year: 2020, amount: 50000, reason: "starting" },
+      { id: "b", year: 2021, amount: 60000, reason: "same-company" },
+    ]);
+  });
+
+  it("drops stored rows missing required numeric fields instead of passing them through", () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([
+        { id: "a", year: 2020, amount: 50000, reason: "starting" },
+        { id: "b" },
+        null,
+      ])
+    );
+    expect(loadEntries()).toEqual([
+      { id: "a", year: 2020, amount: 50000, reason: "starting" },
+    ]);
+  });
+
+  it("ignores an unrecognized reason value and backfills the default instead", () => {
+    window.localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([{ id: "a", year: 2020, amount: 50000, reason: "sabbatical" }])
+    );
+    expect(loadEntries()).toEqual([
+      { id: "a", year: 2020, amount: 50000, reason: "starting" },
+    ]);
+  });
 });
 
 describe("debounce", () => {

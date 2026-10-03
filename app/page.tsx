@@ -30,7 +30,7 @@ export default function Home() {
     const loaded = loadEntries();
     if (loaded.length > 0) {
       setEntries(loaded);
-      setHasGenerated(true);
+      setHasGenerated(loaded.some((e) => e.amount > 0));
     } else {
       setEntries(defaultEntries());
     }

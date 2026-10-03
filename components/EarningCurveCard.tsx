@@ -66,9 +66,22 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
     );
   }
 
+  const firstYear = sortByYear(entries)[0].year;
+  const firstAmount = sortByYear(entries)[0].amount;
+
+  if (firstAmount <= 0) {
+    return (
+      <div className="rounded-2xl bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-bold text-gray-900">Your EarningCurve</h2>
+        <p className="mt-2 text-sm text-gray-500">
+          Enter a non-zero first income to see relative growth.
+        </p>
+      </div>
+    );
+  }
+
   const data = buildRelativeChartData(entries);
   const multiple = overallMultiple(entries);
-  const firstYear = sortByYear(entries)[0].year;
   const promotionCount = countByReason(entries, "promotion");
   const switchCount = countByReason(entries, "switched-company");
 

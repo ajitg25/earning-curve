@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { REASON_META, REASON_OPTIONS } from "@/lib/reasons";
+import { formatAmount } from "@/lib/format";
 import { Entry, Reason } from "@/lib/stats";
 
 type TimelineTableProps = {
@@ -21,6 +23,38 @@ const REASON_TEXT_COLOR: Record<Reason, string> = {
   promotion: "text-emerald-700",
   "switched-company": "text-violet-700",
 };
+
+type IncomeInputProps = {
+  amount: number;
+  onChange: (amount: number) => void;
+};
+
+function IncomeInput({ amount, onChange }: IncomeInputProps) {
+  const [focused, setFocused] = useState(false);
+  const [raw, setRaw] = useState(amount === 0 ? "" : String(amount));
+
+  const displayValue = focused ? raw : amount === 0 ? "" : formatAmount(amount);
+
+  return (
+    <input
+      type="text"
+      inputMode="numeric"
+      aria-label="Income"
+      value={displayValue}
+      onFocus={() => {
+        setFocused(true);
+        setRaw(amount === 0 ? "" : String(amount));
+      }}
+      onChange={(e) => {
+        const digits = e.target.value.replace(/[^0-9]/g, "");
+        setRaw(digits);
+        onChange(parseAmount(digits));
+      }}
+      onBlur={() => setFocused(false)}
+      className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-900"
+    />
+  );
+}
 
 export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTableProps) {
   return (
@@ -49,13 +83,9 @@ export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTa
               onChange={(e) => onChange(entry.id, { year: Number(e.target.value) })}
               className="w-16 rounded border border-transparent bg-transparent px-1 py-1 text-sm text-gray-900 hover:border-gray-300 focus:border-gray-300 focus:outline-none"
             />
-            <input
-              type="text"
-              inputMode="numeric"
-              aria-label="Income"
-              value={entry.amount === 0 ? "" : entry.amount.toLocaleString("en-IN")}
-              onChange={(e) => onChange(entry.id, { amount: parseAmount(e.target.value) })}
-              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-900"
+            <IncomeInput
+              amount={entry.amount}
+              onChange={(amount) => onChange(entry.id, { amount })}
             />
             <select
               aria-label="Reason"

@@ -1,6 +1,26 @@
-import { Entry } from "./stats";
+import { Entry, Reason } from "./stats";
 
 export const STORAGE_KEY = "earningcurve.entries";
+
+const VALID_REASONS: Reason[] = ["starting", "same-company", "promotion", "switched-company"];
+
+function normalizeEntry(raw: unknown, index: number): Entry | null {
+  if (typeof raw !== "object" || raw === null) return null;
+  const r = raw as Record<string, unknown>;
+  if (
+    typeof r.id !== "string" ||
+    typeof r.year !== "number" ||
+    typeof r.amount !== "number"
+  ) {
+    return null;
+  }
+  const reason = VALID_REASONS.includes(r.reason as Reason)
+    ? (r.reason as Reason)
+    : index === 0
+      ? "starting"
+      : "same-company";
+  return { id: r.id, year: r.year, amount: r.amount, reason };
+}
 
 export function loadEntries(): Entry[] {
   try {
@@ -8,7 +28,9 @@ export function loadEntries(): Entry[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed as Entry[];
+    return parsed
+      .map((item, index) => normalizeEntry(item, index))
+      .filter((e): e is Entry => e !== null);
   } catch {
     return [];
   }
