@@ -30,7 +30,6 @@ export function Header() {
         <nav className="hidden items-center gap-10 text-sm font-medium text-gray-600 md:flex">
           <Link href="/how-it-works" className="hover:text-gray-900">How it works</Link>
           <a href="#examples" className="hover:text-gray-900">Examples</a>
-          <a href="#privacy" className="hover:text-gray-900">Privacy</a>
         </nav>
         <Link
           href="/"
