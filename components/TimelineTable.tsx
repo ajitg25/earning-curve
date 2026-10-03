@@ -69,7 +69,7 @@ export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTa
       {entries.length > 0 && (
         <div className="mb-1 grid grid-cols-[4rem_1fr_11rem_2rem] gap-3 px-1 text-xs font-medium text-gray-500">
           <span>Year</span>
-          <span>Income (in &apos;000s)</span>
+          <span>Income (in K)</span>
           <span>Reason</span>
           <span />
         </div>
