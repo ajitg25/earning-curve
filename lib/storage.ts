@@ -22,7 +22,8 @@ export function saveEntries(entries: Entry[]): void {
   }
 }
 
-export function debounce<T extends (...args: unknown[]) => void>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- `any[]` (not `unknown[]`) is required here so callers like `debounce(saveEntries, ms)` type-check; `unknown[]` rejects any concretely-typed function due to parameter contravariance.
+export function debounce<T extends (...args: any[]) => void>(
   fn: T,
   delayMs: number
 ): T {
