@@ -2,7 +2,13 @@ import { Entry, Reason } from "./stats";
 
 export const STORAGE_KEY = "earningcurve.entries";
 
-const VALID_REASONS: Reason[] = ["starting", "same-company", "promotion", "switched-company"];
+const VALID_REASONS: Reason[] = [
+  "starting",
+  "same-company",
+  "promotion",
+  "switched-company",
+  "additional-income",
+];
 
 function normalizeEntry(raw: unknown, index: number): Entry | null {
   if (typeof raw !== "object" || raw === null) return null;

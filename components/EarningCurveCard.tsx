@@ -20,6 +20,7 @@ const BADGE_LABEL: Record<string, string> = {
   starting: "Start",
   promotion: "Promotion",
   "switched-company": "Switched company",
+  "additional-income": "Additional income",
 };
 
 function AnnotatedDot(props: { cx?: number; cy?: number; payload?: { reason: string } }) {
@@ -84,9 +85,10 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
   const multiple = overallMultiple(entries);
   const promotionCount = countByReason(entries, "promotion");
   const switchCount = countByReason(entries, "switched-company");
+  const additionalIncomeCount = countByReason(entries, "additional-income");
 
   return (
-    <div className="rounded-2xl bg-white p-6 shadow-sm">
+    <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-sm">
       <div className="flex items-start justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-gray-900">Your EarningCurve</h2>
@@ -106,9 +108,9 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
         )}
       </div>
 
-      <div className="mt-6 h-72 w-full">
+      <div className="mt-6 min-h-72 w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 40, right: 16, left: 0, bottom: 0 }}>
+          <AreaChart data={data} margin={{ top: 56, right: 16, left: 0, bottom: 0 }}>
             <defs>
               <linearGradient id="earningCurveFill" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0%" stopColor="#059669" stopOpacity={0.25} />
@@ -155,7 +157,7 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
           <p className="text-xs text-gray-600">Company switch</p>
         </div>
         <div className="rounded-xl bg-sky-50 p-4">
-          <p className="text-2xl font-bold text-sky-700">📊 0</p>
+          <p className="text-2xl font-bold text-sky-700">💰 {additionalIncomeCount}</p>
           <p className="text-xs text-gray-600">Additional income streams</p>
         </div>
       </div>

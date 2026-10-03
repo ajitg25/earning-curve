@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AdditionalIncomeSection } from "@/components/AdditionalIncomeSection";
 import { EarningCurveCard } from "@/components/EarningCurveCard";
 import { TimelineTable } from "@/components/TimelineTable";
 import { Entry } from "@/lib/stats";
@@ -93,10 +92,6 @@ export default function Home() {
             />
           </div>
 
-          <div className="rounded-xl bg-white p-4 shadow-sm">
-            <AdditionalIncomeSection />
-          </div>
-
           <button
             type="button"
             onClick={() => setHasGenerated(true)}
@@ -106,7 +101,7 @@ export default function Home() {
           </button>
         </div>
 
-        <div>
+        <div className="h-full">
           {hasGenerated ? (
             <EarningCurveCard entries={entries} />
           ) : (

@@ -213,10 +213,12 @@ describe("countByReason", () => {
       e("b", 2021, 60000, "promotion"),
       e("c", 2022, 90000, "promotion"),
       e("d", 2023, 95000, "switched-company"),
+      e("e", 2024, 20000, "additional-income"),
     ];
     expect(countByReason(entries, "promotion")).toBe(2);
     expect(countByReason(entries, "switched-company")).toBe(1);
     expect(countByReason(entries, "same-company")).toBe(0);
+    expect(countByReason(entries, "additional-income")).toBe(1);
   });
 });
 

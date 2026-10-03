@@ -1,4 +1,9 @@
-export type Reason = "starting" | "same-company" | "promotion" | "switched-company";
+export type Reason =
+  | "starting"
+  | "same-company"
+  | "promotion"
+  | "switched-company"
+  | "additional-income";
 
 export type Entry = {
   id: string;

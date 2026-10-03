@@ -22,6 +22,7 @@ const REASON_TEXT_COLOR: Record<Reason, string> = {
   "same-company": "text-gray-900",
   promotion: "text-emerald-700",
   "switched-company": "text-violet-700",
+  "additional-income": "text-sky-700",
 };
 
 type IncomeInputProps = {
