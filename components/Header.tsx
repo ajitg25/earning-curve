@@ -17,7 +17,7 @@ function LogoMark() {
 
 export function Header() {
   return (
-    <header className="flex items-center justify-between px-6 py-6 md:px-10">
+    <header className="mx-auto flex max-w-7xl items-center justify-between px-6 py-6 md:px-10">
       <div className="flex items-center gap-2.5">
         <LogoMark />
         <span className="text-xl font-bold text-gray-900">
