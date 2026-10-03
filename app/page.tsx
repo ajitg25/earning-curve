@@ -60,7 +60,7 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-sky-50/40">
       <Header />
-      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 pb-16 md:grid-cols-[1fr_3fr] md:px-10">
+      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 pb-16 md:grid-cols-[7fr_13fr] md:px-10">
         <div className="flex flex-col gap-6">
           <div>
             <h1 className="text-4xl font-extrabold leading-tight text-gray-900">
