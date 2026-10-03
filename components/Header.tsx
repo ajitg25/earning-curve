@@ -24,17 +24,19 @@ export function Header() {
           Earning<span className="text-emerald-600">Curve</span>
         </span>
       </div>
-      <nav className="hidden items-center gap-10 text-sm font-medium text-gray-600 md:flex">
-        <a href="#how-it-works" className="hover:text-gray-900">How it works</a>
-        <a href="#examples" className="hover:text-gray-900">Examples</a>
-        <a href="#privacy" className="hover:text-gray-900">Privacy</a>
-      </nav>
-      <a
-        href="#get-started"
-        className="rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
-      >
-        Get started
-      </a>
+      <div className="flex items-center gap-10">
+        <nav className="hidden items-center gap-10 text-sm font-medium text-gray-600 md:flex">
+          <a href="#how-it-works" className="hover:text-gray-900">How it works</a>
+          <a href="#examples" className="hover:text-gray-900">Examples</a>
+          <a href="#privacy" className="hover:text-gray-900">Privacy</a>
+        </nav>
+        <a
+          href="#get-started"
+          className="rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
+        >
+          Get started
+        </a>
+      </div>
     </header>
   );
 }
