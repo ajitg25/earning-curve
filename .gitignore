@@ -1,24 +1,29 @@
-# Nestjs specific
-/dist
+# dependencies
 /node_modules
-/build
-/tmp
 
-# Logs
-logs
-*.log
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
+# misc
+.DS_Store
+*.pem
+
+# debug
 npm-debug.log*
-pnpm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-lerna-debug.log*
 
-# dotenv environment variable files
+# local env files
+.env*.local
 .env
-.env.development
-.env.test
-.env.production
 
-# temp directory
-.temp
-.tmp
+# vercel
+.vercel
+
+# typescript
+*.tsbuildinfo
+next-env.d.ts
