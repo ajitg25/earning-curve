@@ -123,7 +123,7 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
 
   return (
     <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-sm">
-      <div ref={captureRef} className="bg-white">
+      <div ref={captureRef} className="flex flex-1 flex-col bg-white">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-gray-900">
