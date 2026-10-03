@@ -1,5 +1,7 @@
 "use client";
 
+import { toPng } from "html-to-image";
+import { useRef } from "react";
 import {
   Area,
   AreaChart,
@@ -11,7 +13,13 @@ import {
 } from "recharts";
 import { REASON_META } from "@/lib/reasons";
 import { buildShareUrl } from "@/lib/share";
-import { buildRelativeChartData, countByReason, Entry, overallMultiple, sortByYear } from "@/lib/stats";
+import {
+  buildRelativeChartData,
+  countByReason,
+  Entry,
+  overallMultiple,
+  sortByYear,
+} from "@/lib/stats";
 
 type EarningCurveCardProps = {
   entries: Entry[];
@@ -24,7 +32,11 @@ const BADGE_LABEL: Record<string, string> = {
   "additional-income": "Additional income",
 };
 
-function AnnotatedDot(props: { cx?: number; cy?: number; payload?: { reason: string } }) {
+function AnnotatedDot(props: {
+  cx?: number;
+  cy?: number;
+  payload?: { reason: string };
+}) {
   const { cx, cy, payload } = props;
   if (cx === undefined || cy === undefined || !payload) return null;
 
@@ -51,12 +63,33 @@ function AnnotatedDot(props: { cx?: number; cy?: number; payload?: { reason: str
           <line x1={0} y1={8} x2={0} y2={26} stroke="#d1d5db" strokeWidth={1} />
         </g>
       )}
-      <circle cx={cx} cy={cy} r={4} fill="#059669" stroke="white" strokeWidth={2} />
+      <circle
+        cx={cx}
+        cy={cy}
+        r={4}
+        fill="#059669"
+        stroke="white"
+        strokeWidth={2}
+      />
     </g>
   );
 }
 
 export function EarningCurveCard({ entries }: EarningCurveCardProps) {
+  const captureRef = useRef<HTMLDivElement>(null);
+
+  async function handleDownload() {
+    if (!captureRef.current) return;
+    const dataUrl = await toPng(captureRef.current, {
+      pixelRatio: 2,
+      backgroundColor: "#ffffff",
+    });
+    const link = document.createElement("a");
+    link.download = "earningcurve.png";
+    link.href = dataUrl;
+    link.click();
+  }
+
   if (entries.length === 0) {
     return (
       <div className="rounded-2xl bg-white p-6 shadow-sm">
@@ -90,91 +123,156 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
 
   return (
     <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-sm">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-gray-900">Your EarningCurve</h2>
+      <div ref={captureRef} className="bg-white">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-bold text-gray-900">
+              Your EarningCurve
+            </h2>
+            {multiple !== null && (
+              <p className="mt-1 text-sm text-gray-600">
+                Your earnings have grown{" "}
+                <span className="font-semibold text-emerald-600">
+                  {multiple.toFixed(1)}x
+                </span>{" "}
+                since {firstYear}.
+              </p>
+            )}
+          </div>
           {multiple !== null && (
-            <p className="mt-1 text-sm text-gray-600">
-              Your earnings have grown{" "}
-              <span className="font-semibold text-emerald-600">{multiple.toFixed(1)}x</span>{" "}
-              since {firstYear}.
-            </p>
+            <div className="shrink-0 rounded-xl bg-emerald-50 px-4 py-2 text-right">
+              <p className="text-2xl font-bold text-emerald-700">
+                {multiple.toFixed(1)}x
+              </p>
+              <p className="text-xs text-emerald-700">Overall growth</p>
+            </div>
           )}
         </div>
-        {multiple !== null && (
-          <div className="shrink-0 rounded-xl bg-emerald-50 px-4 py-2 text-right">
-            <p className="text-2xl font-bold text-emerald-700">{multiple.toFixed(1)}x</p>
-            <p className="text-xs text-emerald-700">Overall growth</p>
+
+        <div className="mt-6 min-h-96 w-full flex-1">
+          <ResponsiveContainer width="100%" height="100%">
+            <AreaChart
+              data={data}
+              margin={{ top: 56, right: 56, left: 56, bottom: 0 }}
+            >
+              <defs>
+                <linearGradient
+                  id="earningCurveFill"
+                  x1="0"
+                  y1="0"
+                  x2="0"
+                  y2="1"
+                >
+                  <stop offset="0%" stopColor="#059669" stopOpacity={0.25} />
+                  <stop offset="100%" stopColor="#059669" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" vertical={false} />
+              <XAxis dataKey="year" tick={{ fontSize: 12 }} />
+              <YAxis
+                tick={{ fontSize: 12 }}
+                tickFormatter={(v: number) => `${v}x`}
+                label={{
+                  value: "Relative Earnings",
+                  angle: -90,
+                  position: "insideLeft",
+                  fontSize: 12,
+                }}
+              />
+              <Tooltip
+                formatter={(value) => [
+                  `${Number(value).toFixed(2)}x`,
+                  "Relative earnings",
+                ]}
+              />
+              <Area
+                type="monotone"
+                dataKey="multiple"
+                stroke="#059669"
+                strokeWidth={2}
+                fill="url(#earningCurveFill)"
+                dot={<AnnotatedDot />}
+                activeDot={{ r: 5 }}
+              />
+            </AreaChart>
+          </ResponsiveContainer>
+        </div>
+
+        <h3 className="mb-3 mt-6 text-sm font-semibold text-gray-900">
+          Key highlights
+        </h3>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+          <div className="rounded-xl bg-emerald-50 p-4">
+            <p className="text-2xl font-bold text-emerald-700">
+              {multiple !== null ? `${multiple.toFixed(1)}x` : "—"}
+            </p>
+            <p className="text-xs text-gray-600">
+              Overall growth since {firstYear}
+            </p>
           </div>
-        )}
-      </div>
-
-      <div className="mt-6 min-h-96 w-full flex-1">
-        <ResponsiveContainer width="100%" height="100%">
-          <AreaChart data={data} margin={{ top: 56, right: 56, left: 56, bottom: 0 }}>
-            <defs>
-              <linearGradient id="earningCurveFill" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#059669" stopOpacity={0.25} />
-                <stop offset="100%" stopColor="#059669" stopOpacity={0} />
-              </linearGradient>
-            </defs>
-            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-            <XAxis dataKey="year" tick={{ fontSize: 12 }} />
-            <YAxis
-              tick={{ fontSize: 12 }}
-              tickFormatter={(v: number) => `${v}x`}
-              label={{ value: "Relative Earnings", angle: -90, position: "insideLeft", fontSize: 12 }}
-            />
-            <Tooltip
-              formatter={(value) => [`${Number(value).toFixed(2)}x`, "Relative earnings"]}
-            />
-            <Area
-              type="monotone"
-              dataKey="multiple"
-              stroke="#059669"
-              strokeWidth={2}
-              fill="url(#earningCurveFill)"
-              dot={<AnnotatedDot />}
-              activeDot={{ r: 5 }}
-            />
-          </AreaChart>
-        </ResponsiveContainer>
-      </div>
-
-      <h3 className="mb-3 mt-6 text-sm font-semibold text-gray-900">Key highlights</h3>
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-xl bg-emerald-50 p-4">
-          <p className="text-2xl font-bold text-emerald-700">
-            {multiple !== null ? `${multiple.toFixed(1)}x` : "—"}
-          </p>
-          <p className="text-xs text-gray-600">Overall growth since {firstYear}</p>
-        </div>
-        <div className="rounded-xl bg-amber-50 p-4">
-          <p className="text-2xl font-bold text-amber-700">🏆 {promotionCount}</p>
-          <p className="text-xs text-gray-600">Promotion</p>
-        </div>
-        <div className="rounded-xl bg-violet-50 p-4">
-          <p className="text-2xl font-bold text-violet-700">💼 {switchCount}</p>
-          <p className="text-xs text-gray-600">Company switch</p>
-        </div>
-        <div className="rounded-xl bg-sky-50 p-4">
-          <p className="text-2xl font-bold text-sky-700">💰 {additionalIncomeCount}</p>
-          <p className="text-xs text-gray-600">Additional income streams</p>
+          <div className="rounded-xl bg-amber-50 p-4">
+            <p className="text-2xl font-bold text-amber-700">
+              🏆 {promotionCount}
+            </p>
+            <p className="text-xs text-gray-600">Promotion</p>
+          </div>
+          <div className="rounded-xl bg-violet-50 p-4">
+            <p className="text-2xl font-bold text-violet-700">
+              💼 {switchCount}
+            </p>
+            <p className="text-xs text-gray-600">Company switch</p>
+          </div>
+          <div className="rounded-xl bg-sky-50 p-4">
+            <p className="text-2xl font-bold text-sky-700">
+              💰 {additionalIncomeCount}
+            </p>
+            <p className="text-xs text-gray-600">Additional income streams</p>
+          </div>
         </div>
       </div>
 
       {multiple !== null && (
-        <a
-          href={buildShareUrl(multiple, firstYear)}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-gray-900 py-2.5 text-sm font-semibold text-white hover:bg-gray-800"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-          </svg>
-          Share on X
-        </a>
+        <div className="mt-6 flex gap-3">
+          <a
+            href={buildShareUrl(multiple, firstYear)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gray-900 py-2.5 text-sm font-semibold text-white hover:bg-gray-800"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              aria-hidden="true"
+            >
+              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+            </svg>
+            Share on X
+          </a>
+          <button
+            type="button"
+            onClick={handleDownload}
+            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-300 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3v12" />
+              <path d="M7 10l5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            Download
+          </button>
+        </div>
       )}
     </div>
   );
