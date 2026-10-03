@@ -123,32 +123,32 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
 
   return (
     <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-sm">
-      <div ref={captureRef} className="flex flex-1 flex-col bg-white">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-bold text-gray-900">
-              Your EarningCurve
-            </h2>
-            {multiple !== null && (
-              <p className="mt-1 text-sm text-gray-600">
-                Your earnings have grown{" "}
-                <span className="font-semibold text-emerald-600">
-                  {multiple.toFixed(1)}x
-                </span>{" "}
-                since {firstYear}.
-              </p>
-            )}
-          </div>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-gray-900">
+            Your EarningCurve
+          </h2>
           {multiple !== null && (
-            <div className="shrink-0 rounded-xl bg-emerald-50 px-4 py-2 text-right">
-              <p className="text-2xl font-bold text-emerald-700">
+            <p className="mt-1 text-sm text-gray-600">
+              Your earnings have grown{" "}
+              <span className="font-semibold text-emerald-600">
                 {multiple.toFixed(1)}x
-              </p>
-              <p className="text-xs text-emerald-700">Overall growth</p>
-            </div>
+              </span>{" "}
+              since {firstYear}.
+            </p>
           )}
         </div>
+        {multiple !== null && (
+          <div className="shrink-0 rounded-xl bg-emerald-50 px-4 py-2 text-right">
+            <p className="text-2xl font-bold text-emerald-700">
+              {multiple.toFixed(1)}x
+            </p>
+            <p className="text-xs text-emerald-700">Overall growth</p>
+          </div>
+        )}
+      </div>
 
+      <div ref={captureRef} className="flex flex-1 flex-col bg-white">
         <div className="mt-6 min-h-96 w-full flex-1">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
