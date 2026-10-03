@@ -24,11 +24,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} antialiased`}
     >
-      <body>
-        <div className="bg-sky-50/40">
-          <Header />
-          {children}
-        </div>
+      <body className="bg-sky-50/40">
+        <Header />
+        {children}
       </body>
     </html>
   );
