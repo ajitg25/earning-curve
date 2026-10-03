@@ -134,6 +134,94 @@ array (or the pure `lib/stats.ts` functions) — no component reaches into
 
 - Inflation/CPI adjustment toggle
 - Export/import JSON for backup or device transfer
-- Milestone categorization (job change, promotion, raise) with icons
 - Accounts + saved profiles + sharing, if/when a backend is introduced
   (Next.js → NestJS API → PostgreSQL, per earlier discussion)
+
+---
+
+## Amendment (2026-10-03): Landing-page redesign
+
+The user supplied an exact visual mockup for the product's main page. This
+amendment supersedes the parts of the sections above it conflicts with;
+everything not mentioned here (localStorage persistence, no backend, pure
+`lib/stats.ts` functions, projection math) still applies.
+
+### What changes
+
+**Layout.** The page becomes a two-column landing page, not a guided
+single-column flow:
+- A header bar: logo ("EarningCurve" wordmark with a small chart-icon
+  mark), nav links ("How it works", "Examples", "Privacy"), and a "Get
+  started" button. **Static chrome for v1** — links don't need to route
+  anywhere yet; wiring them up is explicit future work.
+- **Left column**: headline + subhead copy, a "your data stays on your
+  device" privacy callout, an editable **timeline table** (year / income
+  / reason dropdown / delete button per row, "+ Add another year"), an
+  **"Additional income (Optional)"** section, and a "Generate my curve"
+  button.
+- **Right column**: an "EarningCurve" result card — overall-growth badge,
+  the chart, and a "Key highlights" stat grid below it.
+
+**Data model changes.** `Entry` gains a required `reason` field, reviving
+milestone categorization that the original spec deliberately dropped:
+
+```ts
+export type Reason = "starting" | "same-company" | "promotion" | "switched-company";
+
+type Entry = {
+  id: string;
+  year: number;
+  amount: number;
+  reason: Reason; // first entry defaults "starting"; later entries default "same-company"
+};
+```
+
+The free-text `label` field is dropped — `reason` replaces it as a fixed,
+icon-mapped enum shown in the input dropdown and as a badge annotation on
+the chart at that point.
+
+**Interaction model changes.** Rows are edited in place (year/income
+inputs and the reason dropdown are always editable, with a delete icon
+per row) rather than through one-shot `EntryPrompt` prompts — this also
+resolves the earlier code-review finding that entries couldn't be edited
+or deleted. The chart section only appears once "Generate my curve" has
+been clicked at least once; after that, it recomputes live as rows are
+edited/added/deleted/regenerated (no separate state to persist — it's
+still a pure function of the current entries array).
+
+**Chart changes.** The right-side chart plots **relative growth**, not
+absolute currency: y-axis is "Relative Earnings" as an x-multiple of the
+first entry's amount (1x, 2x, 3x, ...), matching the mockup and the
+privacy pitch ("we show relative growth, not actual numbers"). The input
+table still takes absolute currency amounts — only the chart's display
+units change. Each entry whose `reason` is not `"same-company"` gets a
+small badge annotation on its point (e.g. "🏆 Promotion", "💼 Switched
+company"), using the same icon mapping as the dropdown.
+
+**"Additional income" is a placeholder for v1** — the section and its
+"+ Add additional income" button render, but nothing wires it into the
+chart or stats yet. The "Additional income streams" highlight tile always
+reads 0.
+
+**Key highlights grid** replaces the old inline `StatsCallouts` row with
+four tiles: overall growth multiple, promotion count, company-switch
+count, and additional-income-stream count (always 0 for now). Promotion
+and company-switch counts are plain counts of entries with that `reason`
+— no new math beyond a filter, so they stay in `lib/stats.ts` alongside
+the existing pure functions.
+
+**Projection control** (assumed growth % / years to project) from the
+original design is dropped from this layout — the mockup has no such
+control. Projection math in `lib/stats.ts` can stay (it's harmless,
+tested, and cheap to keep) but the UI no longer surfaces it; this can
+come back later if wanted.
+
+### What stays the same
+
+- No backend, database, auth, or AI; `localStorage` is still the only
+  persistence, still debounced, still fails open to in-memory state.
+- `lib/stats.ts` stays pure and unit-tested; UI is still verified
+  manually (now via the mockup as the acceptance reference, not a text
+  description).
+- Currency formatting: match the mockup's grouped format (e.g.
+  "6,00,000") for the income inputs; no multi-currency support in v1.
