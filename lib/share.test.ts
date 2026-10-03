@@ -1,0 +1,24 @@
+import { describe, expect, it } from "vitest";
+import { buildShareText, buildShareUrl } from "./share";
+
+describe("buildShareText", () => {
+  it("includes the multiple and first year, not any amount", () => {
+    const text = buildShareText(4.7, 2020);
+    expect(text).toContain("4.7x");
+    expect(text).toContain("2020");
+  });
+
+  it("rounds the multiple to one decimal place", () => {
+    expect(buildShareText(4.666666, 2020)).toContain("4.7x");
+  });
+});
+
+describe("buildShareUrl", () => {
+  it("builds an X (twitter.com) intent URL with the share text URL-encoded", () => {
+    const url = buildShareUrl(4.7, 2020);
+    expect(url.startsWith("https://twitter.com/intent/tweet?text=")).toBe(true);
+    const encodedText = url.split("text=")[1];
+    expect(decodeURIComponent(encodedText)).toContain("4.7x");
+    expect(decodeURIComponent(encodedText)).toContain("2020");
+  });
+});
