@@ -58,9 +58,9 @@ export default function Home() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen bg-sky-50/40">
       <Header />
-      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 pb-16 md:grid-cols-2 md:px-10">
+      <main className="mx-auto grid max-w-7xl grid-cols-1 gap-8 px-6 pb-16 md:grid-cols-[2fr_3fr] md:px-10">
         <div className="flex flex-col gap-6">
           <div>
             <h1 className="text-4xl font-extrabold leading-tight text-gray-900">
@@ -73,7 +73,9 @@ export default function Home() {
           </div>
 
           <div className="flex items-start gap-3 rounded-xl bg-white p-4 shadow-sm">
-            <span className="text-xl">🔒</span>
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-gray-100 text-lg">
+              🔒
+            </span>
             <div>
               <p className="text-sm font-semibold text-gray-900">
                 Your data stays on your device.
