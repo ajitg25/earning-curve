@@ -80,9 +80,14 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
 
   async function handleDownload() {
     if (!captureRef.current) return;
-    const dataUrl = await toPng(captureRef.current, {
+    const node = captureRef.current;
+    const PADDING = 32;
+    const dataUrl = await toPng(node, {
       pixelRatio: 2,
       backgroundColor: "#ffffff",
+      width: node.offsetWidth + PADDING * 2,
+      height: node.offsetHeight + PADDING * 2,
+      style: { padding: `${PADDING}px`, boxSizing: "content-box" },
     });
     const link = document.createElement("a");
     link.download = "earningcurve.png";
