@@ -3,9 +3,9 @@ import { HowItWorks } from "@/components/HowItWorks";
 
 export default function HowItWorksPage() {
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-sky-50/40">
+    <div className="grid h-screen grid-rows-[auto_1fr] overflow-hidden bg-sky-50/40">
       <Header />
-      <div className="flex flex-1 items-center justify-center">
+      <div className="flex justify-center overflow-hidden px-6 pt-8">
         <HowItWorks />
       </div>
     </div>
