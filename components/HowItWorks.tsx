@@ -1,11 +1,11 @@
 const STEPS = [
   {
     title: "Enter the year and income",
-    body: "Income is entered in thousands — type 600 for ₹6,00,000.",
+    body: "Income is entered in thousands: type 600 for ₹6,00,000.",
   },
   {
     title: "Pick a reason",
-    body: "Starting point, same company, promotion, or switched company — pick whichever fits that year.",
+    body: "Starting point, same company, promotion, or switched company: pick whichever fits that year.",
   },
   {
     title: "Generate your curve",
