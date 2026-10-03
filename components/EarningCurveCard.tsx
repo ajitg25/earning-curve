@@ -123,7 +123,7 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
 
   return (
     <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-sm">
-      <div ref={captureRef} className="flex flex-1 flex-col bg-white">
+      <div ref={captureRef} className="flex flex-col bg-white">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-gray-900">
@@ -149,7 +149,7 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
           )}
         </div>
 
-        <div className="mt-6 min-h-96 w-full flex-1">
+        <div className="mt-6 h-96 w-full">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={data}
@@ -230,6 +230,8 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
           </div>
         </div>
       </div>
+
+      <div className="flex-1" />
 
       {multiple !== null && (
         <div className="mt-6 flex gap-3">
