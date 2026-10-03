@@ -15,6 +15,13 @@ function parseAmount(raw: string): number {
   return digitsOnly === "" ? 0 : Number(digitsOnly);
 }
 
+const REASON_TEXT_COLOR: Record<Reason, string> = {
+  starting: "text-gray-900",
+  "same-company": "text-gray-900",
+  promotion: "text-emerald-700",
+  "switched-company": "text-violet-700",
+};
+
 export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTableProps) {
   return (
     <div>
@@ -54,7 +61,7 @@ export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTa
               aria-label="Reason"
               value={entry.reason}
               onChange={(e) => onChange(entry.id, { reason: e.target.value as Reason })}
-              className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm text-gray-900"
+              className={`rounded-lg border border-gray-300 px-2 py-1.5 text-sm font-medium ${REASON_TEXT_COLOR[entry.reason]}`}
             >
               {REASON_OPTIONS.map((reason) => (
                 <option key={reason} value={reason}>
