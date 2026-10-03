@@ -8,7 +8,7 @@ describe("saveEntries / loadEntries", () => {
   });
 
   it("round-trips entries through localStorage", () => {
-    const entries: Entry[] = [{ id: "a", year: 2020, amount: 50000 }];
+    const entries: Entry[] = [{ id: "a", year: 2020, amount: 50000, reason: "starting" }];
     saveEntries(entries);
     expect(loadEntries()).toEqual(entries);
   });
@@ -38,7 +38,9 @@ describe("saveEntries / loadEntries", () => {
       .mockImplementation(() => {
         throw new Error("quota exceeded");
       });
-    expect(() => saveEntries([{ id: "a", year: 2020, amount: 1 }])).not.toThrow();
+    expect(() =>
+      saveEntries([{ id: "a", year: 2020, amount: 1, reason: "starting" }])
+    ).not.toThrow();
     spy.mockRestore();
   });
 });

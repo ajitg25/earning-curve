@@ -1,8 +1,10 @@
+export type Reason = "starting" | "same-company" | "promotion" | "switched-company";
+
 export type Entry = {
   id: string;
   year: number;
   amount: number;
-  label?: string;
+  reason: Reason;
 };
 
 export function sortByYear(entries: Entry[]): Entry[] {
@@ -70,6 +72,27 @@ export type ChartPoint = {
   actual?: number;
   projected?: number;
 };
+
+export function countByReason(entries: Entry[], reason: Reason): number {
+  return entries.filter((e) => e.reason === reason).length;
+}
+
+export type RelativeChartPoint = {
+  year: number;
+  multiple: number;
+  reason: Reason;
+};
+
+export function buildRelativeChartData(entries: Entry[]): RelativeChartPoint[] {
+  if (entries.length === 0) return [];
+  const sorted = sortByYear(entries);
+  const base = sorted[0].amount;
+  return sorted.map((e) => ({
+    year: e.year,
+    multiple: base <= 0 ? 0 : e.amount / base,
+    reason: e.reason,
+  }));
+}
 
 export function buildChartData(
   entries: Entry[],

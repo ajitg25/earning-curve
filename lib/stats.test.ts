@@ -2,18 +2,26 @@ import { describe, expect, it } from "vitest";
 import {
   biggestJump,
   buildChartData,
+  buildRelativeChartData,
+  countByReason,
   Entry,
   overallMultiple,
   projectForward,
+  Reason,
   sortByYear,
   yoyChange,
 } from "./stats";
 
-const e = (id: string, year: number, amount: number, label?: string): Entry => ({
+const e = (
+  id: string,
+  year: number,
+  amount: number,
+  reason: Reason = "same-company"
+): Entry => ({
   id,
   year,
   amount,
-  label,
+  reason,
 });
 
 describe("sortByYear", () => {
@@ -190,5 +198,59 @@ describe("buildChartData", () => {
       { year: 2025, projected: 110000 },
       { year: 2026, projected: 121000 },
     ]);
+  });
+});
+
+describe("countByReason", () => {
+  it("returns 0 when no entries match the reason", () => {
+    const entries = [e("a", 2020, 50000, "starting")];
+    expect(countByReason(entries, "promotion")).toBe(0);
+  });
+
+  it("counts entries matching the given reason", () => {
+    const entries = [
+      e("a", 2020, 50000, "starting"),
+      e("b", 2021, 60000, "promotion"),
+      e("c", 2022, 90000, "promotion"),
+      e("d", 2023, 95000, "switched-company"),
+    ];
+    expect(countByReason(entries, "promotion")).toBe(2);
+    expect(countByReason(entries, "switched-company")).toBe(1);
+    expect(countByReason(entries, "same-company")).toBe(0);
+  });
+});
+
+describe("buildRelativeChartData", () => {
+  it("returns an empty array when there are no entries", () => {
+    expect(buildRelativeChartData([])).toEqual([]);
+  });
+
+  it("expresses every point as a multiple of the first entry by year", () => {
+    const entries = [
+      e("b", 2022, 200000, "promotion"),
+      e("a", 2020, 50000, "starting"),
+      e("c", 2021, 100000, "same-company"),
+    ];
+    const data = buildRelativeChartData(entries);
+    expect(data).toEqual([
+      { year: 2020, multiple: 1, reason: "starting" },
+      { year: 2021, multiple: 2, reason: "same-company" },
+      { year: 2022, multiple: 4, reason: "promotion" },
+    ]);
+  });
+
+  it("returns 0 multiples instead of Infinity when the first amount is zero or negative", () => {
+    const entries = [e("a", 2020, 0, "starting"), e("b", 2021, 50000, "promotion")];
+    const data = buildRelativeChartData(entries);
+    expect(data).toEqual([
+      { year: 2020, multiple: 0, reason: "starting" },
+      { year: 2021, multiple: 0, reason: "promotion" },
+    ]);
+  });
+
+  it("does not drop a point when two entries share the same year", () => {
+    const entries = [e("a", 2020, 50000, "starting"), e("b", 2020, 55000, "promotion")];
+    const data = buildRelativeChartData(entries);
+    expect(data.map((d) => d.multiple)).toEqual([1, 1.1]);
   });
 });
