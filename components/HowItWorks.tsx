@@ -15,7 +15,7 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section id="how-it-works" className="mx-auto max-w-7xl px-6 pb-16 md:px-10">
+    <section className="mx-auto max-w-7xl px-6 pb-16 md:px-10">
       <h2 className="mb-6 text-2xl font-bold text-gray-900">How it works</h2>
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
         {STEPS.map((step, i) => (

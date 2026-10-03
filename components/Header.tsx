@@ -1,3 +1,5 @@
+import Link from "next/link";
+
 function LogoMark() {
   return (
     <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-emerald-400 to-emerald-600">
@@ -26,7 +28,7 @@ export function Header() {
       </div>
       <div className="flex items-center gap-10">
         <nav className="hidden items-center gap-10 text-sm font-medium text-gray-600 md:flex">
-          <a href="#how-it-works" className="hover:text-gray-900">How it works</a>
+          <Link href="/how-it-works" className="hover:text-gray-900">How it works</Link>
           <a href="#examples" className="hover:text-gray-900">Examples</a>
           <a href="#privacy" className="hover:text-gray-900">Privacy</a>
         </nav>
