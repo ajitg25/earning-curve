@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { REASON_META, REASON_OPTIONS } from "@/lib/reasons";
-import { formatAmount } from "@/lib/format";
+import { amountToThousands, formatAmount, thousandsToAmount } from "@/lib/format";
 import { Entry, Reason } from "@/lib/stats";
 
 type TimelineTableProps = {
@@ -31,28 +31,33 @@ type IncomeInputProps = {
 
 function IncomeInput({ amount, onChange }: IncomeInputProps) {
   const [focused, setFocused] = useState(false);
-  const [raw, setRaw] = useState(amount === 0 ? "" : String(amount));
+  const thousands = amountToThousands(amount);
+  const [raw, setRaw] = useState(thousands === 0 ? "" : String(thousands));
 
-  const displayValue = focused ? raw : amount === 0 ? "" : formatAmount(amount);
+  const displayValue = focused ? raw : thousands === 0 ? "" : formatAmount(thousands);
 
   return (
-    <input
-      type="text"
-      inputMode="numeric"
-      aria-label="Income"
-      value={displayValue}
-      onFocus={() => {
-        setFocused(true);
-        setRaw(amount === 0 ? "" : String(amount));
-      }}
-      onChange={(e) => {
-        const digits = e.target.value.replace(/[^0-9]/g, "");
-        setRaw(digits);
-        onChange(parseAmount(digits));
-      }}
-      onBlur={() => setFocused(false)}
-      className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-900"
-    />
+    <div className="flex items-center rounded-lg border border-gray-300 pr-2 focus-within:border-gray-400">
+      <input
+        type="text"
+        inputMode="numeric"
+        aria-label="Income"
+        placeholder="e.g. 600"
+        value={displayValue}
+        onFocus={() => {
+          setFocused(true);
+          setRaw(thousands === 0 ? "" : String(thousands));
+        }}
+        onChange={(e) => {
+          const digits = e.target.value.replace(/[^0-9]/g, "");
+          setRaw(digits);
+          onChange(thousandsToAmount(parseAmount(digits)));
+        }}
+        onBlur={() => setFocused(false)}
+        className="w-full rounded-lg border-none px-3 py-1.5 text-sm text-gray-900 focus:outline-none"
+      />
+      <span className="text-sm text-gray-400">k</span>
+    </div>
   );
 }
 
@@ -64,7 +69,7 @@ export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTa
       {entries.length > 0 && (
         <div className="mb-1 grid grid-cols-[4rem_1fr_11rem_2rem] gap-3 px-1 text-xs font-medium text-gray-500">
           <span>Year</span>
-          <span>Income</span>
+          <span>Income (in &apos;000s)</span>
           <span>Reason</span>
           <span />
         </div>

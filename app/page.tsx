@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { AdditionalIncomeSection } from "@/components/AdditionalIncomeSection";
 import { EarningCurveCard } from "@/components/EarningCurveCard";
 import { Header } from "@/components/Header";
+import { HowItWorks } from "@/components/HowItWorks";
 import { TimelineTable } from "@/components/TimelineTable";
 import { Entry } from "@/lib/stats";
 import { debounce, loadEntries, saveEntries } from "@/lib/storage";
@@ -118,6 +119,7 @@ export default function Home() {
           )}
         </div>
       </main>
+      <HowItWorks />
     </div>
   );
 }
