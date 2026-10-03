@@ -1,0 +1,151 @@
+"use client";
+
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+import { REASON_META } from "@/lib/reasons";
+import { buildRelativeChartData, countByReason, Entry, overallMultiple, sortByYear } from "@/lib/stats";
+
+type EarningCurveCardProps = {
+  entries: Entry[];
+};
+
+const BADGE_LABEL: Record<string, string> = {
+  starting: "Start",
+  promotion: "Promotion",
+  "switched-company": "Switched company",
+};
+
+function AnnotatedDot(props: { cx?: number; cy?: number; payload?: { reason: string } }) {
+  const { cx, cy, payload } = props;
+  if (cx === undefined || cy === undefined || !payload) return null;
+
+  const showBadge = payload.reason !== "same-company";
+  const icon = REASON_META[payload.reason as keyof typeof REASON_META]?.icon;
+  const label = BADGE_LABEL[payload.reason];
+
+  return (
+    <g>
+      {showBadge && label && (
+        <g transform={`translate(${cx}, ${cy - 34})`}>
+          <rect
+            x={-50}
+            y={-14}
+            width={100}
+            height={22}
+            rx={11}
+            fill="white"
+            stroke="#e5e7eb"
+          />
+          <text x={0} y={1} textAnchor="middle" fontSize={11} fill="#374151">
+            {icon} {label}
+          </text>
+          <line x1={0} y1={8} x2={0} y2={26} stroke="#d1d5db" strokeWidth={1} />
+        </g>
+      )}
+      <circle cx={cx} cy={cy} r={4} fill="#059669" stroke="white" strokeWidth={2} />
+    </g>
+  );
+}
+
+export function EarningCurveCard({ entries }: EarningCurveCardProps) {
+  if (entries.length === 0) {
+    return (
+      <div className="rounded-2xl bg-white p-6 shadow-sm">
+        <h2 className="text-xl font-bold text-gray-900">Your EarningCurve</h2>
+        <p className="mt-2 text-sm text-gray-500">
+          Add your career timeline on the left to see your curve.
+        </p>
+      </div>
+    );
+  }
+
+  const data = buildRelativeChartData(entries);
+  const multiple = overallMultiple(entries);
+  const firstYear = sortByYear(entries)[0].year;
+  const promotionCount = countByReason(entries, "promotion");
+  const switchCount = countByReason(entries, "switched-company");
+
+  return (
+    <div className="rounded-2xl bg-white p-6 shadow-sm">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h2 className="text-xl font-bold text-gray-900">Your EarningCurve</h2>
+          {multiple !== null && (
+            <p className="mt-1 text-sm text-gray-600">
+              Your earnings have grown{" "}
+              <span className="font-semibold text-emerald-600">{multiple.toFixed(1)}x</span>{" "}
+              since {firstYear}.
+            </p>
+          )}
+        </div>
+        {multiple !== null && (
+          <div className="shrink-0 rounded-xl bg-emerald-50 px-4 py-2 text-right">
+            <p className="text-2xl font-bold text-emerald-700">{multiple.toFixed(1)}x</p>
+            <p className="text-xs text-emerald-700">Overall growth</p>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-6 h-72 w-full">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} margin={{ top: 40, right: 16, left: 0, bottom: 0 }}>
+            <defs>
+              <linearGradient id="earningCurveFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stopColor="#059669" stopOpacity={0.25} />
+                <stop offset="100%" stopColor="#059669" stopOpacity={0} />
+              </linearGradient>
+            </defs>
+            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+            <XAxis dataKey="year" tick={{ fontSize: 12 }} />
+            <YAxis
+              tick={{ fontSize: 12 }}
+              tickFormatter={(v: number) => `${v}x`}
+              label={{ value: "Relative Earnings", angle: -90, position: "insideLeft", fontSize: 12 }}
+            />
+            <Tooltip
+              formatter={(value) => [`${Number(value).toFixed(2)}x`, "Relative earnings"]}
+            />
+            <Area
+              type="monotone"
+              dataKey="multiple"
+              stroke="#059669"
+              strokeWidth={2}
+              fill="url(#earningCurveFill)"
+              dot={<AnnotatedDot />}
+              activeDot={{ r: 5 }}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+
+      <h3 className="mb-3 mt-6 text-sm font-semibold text-gray-900">Key highlights</h3>
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div className="rounded-xl bg-emerald-50 p-4">
+          <p className="text-2xl font-bold text-emerald-700">
+            {multiple !== null ? `${multiple.toFixed(1)}x` : "—"}
+          </p>
+          <p className="text-xs text-gray-600">Overall growth since {firstYear}</p>
+        </div>
+        <div className="rounded-xl bg-amber-50 p-4">
+          <p className="text-2xl font-bold text-amber-700">🏆 {promotionCount}</p>
+          <p className="text-xs text-gray-600">Promotion</p>
+        </div>
+        <div className="rounded-xl bg-violet-50 p-4">
+          <p className="text-2xl font-bold text-violet-700">💼 {switchCount}</p>
+          <p className="text-xs text-gray-600">Company switch</p>
+        </div>
+        <div className="rounded-xl bg-sky-50 p-4">
+          <p className="text-2xl font-bold text-sky-700">📊 0</p>
+          <p className="text-xs text-gray-600">Additional income streams</p>
+        </div>
+      </div>
+    </div>
+  );
+}

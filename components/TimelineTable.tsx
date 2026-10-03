@@ -1,0 +1,86 @@
+"use client";
+
+import { REASON_META, REASON_OPTIONS } from "@/lib/reasons";
+import { Entry, Reason } from "@/lib/stats";
+
+type TimelineTableProps = {
+  entries: Entry[];
+  onChange: (id: string, patch: Partial<Omit<Entry, "id">>) => void;
+  onDelete: (id: string) => void;
+  onAdd: () => void;
+};
+
+function parseAmount(raw: string): number {
+  const digitsOnly = raw.replace(/[^0-9]/g, "");
+  return digitsOnly === "" ? 0 : Number(digitsOnly);
+}
+
+export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTableProps) {
+  return (
+    <div>
+      <h2 className="mb-3 text-sm font-semibold text-gray-900">Your career timeline</h2>
+
+      {entries.length > 0 && (
+        <div className="mb-1 grid grid-cols-[4rem_1fr_11rem_2rem] gap-3 px-1 text-xs font-medium text-gray-500">
+          <span>Year</span>
+          <span>Income</span>
+          <span>Reason</span>
+          <span />
+        </div>
+      )}
+
+      <div className="flex flex-col gap-2">
+        {entries.map((entry) => (
+          <div
+            key={entry.id}
+            className="grid grid-cols-[4rem_1fr_11rem_2rem] items-center gap-3"
+          >
+            <input
+              type="number"
+              aria-label="Year"
+              value={entry.year}
+              onChange={(e) => onChange(entry.id, { year: Number(e.target.value) })}
+              className="w-16 rounded border border-transparent bg-transparent px-1 py-1 text-sm text-gray-900 hover:border-gray-300 focus:border-gray-300 focus:outline-none"
+            />
+            <input
+              type="text"
+              inputMode="numeric"
+              aria-label="Income"
+              value={entry.amount === 0 ? "" : entry.amount.toLocaleString("en-IN")}
+              onChange={(e) => onChange(entry.id, { amount: parseAmount(e.target.value) })}
+              className="rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-900"
+            />
+            <select
+              aria-label="Reason"
+              value={entry.reason}
+              onChange={(e) => onChange(entry.id, { reason: e.target.value as Reason })}
+              className="rounded-lg border border-gray-300 px-2 py-1.5 text-sm text-gray-900"
+            >
+              {REASON_OPTIONS.map((reason) => (
+                <option key={reason} value={reason}>
+                  {REASON_META[reason].label}
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              aria-label="Delete entry"
+              onClick={() => onDelete(entry.id)}
+              className="text-gray-400 hover:text-red-500"
+            >
+              🗑
+            </button>
+          </div>
+        ))}
+      </div>
+
+      <button
+        type="button"
+        onClick={onAdd}
+        className="mt-3 w-full rounded-lg border border-dashed border-gray-300 py-2 text-sm font-medium text-gray-600 hover:border-emerald-400 hover:text-emerald-600"
+      >
+        + Add another year
+      </button>
+    </div>
+  );
+}

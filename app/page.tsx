@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { AddEntryButton } from "@/components/AddEntryButton";
-import { EntryPrompt } from "@/components/EntryPrompt";
-import { SalaryChart } from "@/components/SalaryChart";
-import { StatsCallouts } from "@/components/StatsCallouts";
+import { useEffect, useState } from "react";
+import { AdditionalIncomeSection } from "@/components/AdditionalIncomeSection";
+import { EarningCurveCard } from "@/components/EarningCurveCard";
+import { Header } from "@/components/Header";
+import { TimelineTable } from "@/components/TimelineTable";
 import { Entry } from "@/lib/stats";
 import { debounce, loadEntries, saveEntries } from "@/lib/storage";
-
-type EntrySubmission = { year: number; amount: number; label?: string };
 
 const debouncedSave = debounce(saveEntries, 300);
 
@@ -18,14 +16,24 @@ function newId() {
     : `${Date.now()}-${Math.random()}`;
 }
 
+function defaultEntries(): Entry[] {
+  const year = new Date().getFullYear();
+  return [{ id: newId(), year, amount: 0, reason: "starting" }];
+}
+
 export default function Home() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [hasLoaded, setHasLoaded] = useState(false);
-  const [projectionGrowthPct, setProjectionGrowthPct] = useState(5);
-  const [projectionYears, setProjectionYears] = useState(5);
+  const [hasGenerated, setHasGenerated] = useState(false);
 
   useEffect(() => {
-    setEntries(loadEntries());
+    const loaded = loadEntries();
+    if (loaded.length > 0) {
+      setEntries(loaded);
+      setHasGenerated(true);
+    } else {
+      setEntries(defaultEntries());
+    }
     setHasLoaded(true);
   }, []);
 
@@ -34,63 +42,80 @@ export default function Home() {
     debouncedSave(entries);
   }, [entries, hasLoaded]);
 
-  const sortedByYear = useMemo(
-    () => [...entries].sort((a, b) => a.year - b.year),
-    [entries]
-  );
-  const hasFirstEntry = sortedByYear.length > 0;
-  const hasCurrentEntry = sortedByYear.length > 1;
+  function updateEntry(id: string, patch: Partial<Omit<Entry, "id">>) {
+    setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, ...patch } : e)));
+  }
 
-  function addEntry(submission: EntrySubmission) {
-    setEntries((prev) => [...prev, { id: newId(), ...submission }]);
+  function deleteEntry(id: string) {
+    setEntries((prev) => prev.filter((e) => e.id !== id));
+  }
+
+  function addEntry() {
+    setEntries((prev) => {
+      const lastYear = prev.length > 0 ? prev[prev.length - 1].year : new Date().getFullYear();
+      return [...prev, { id: newId(), year: lastYear + 1, amount: 0, reason: "same-company" }];
+    });
   }
 
   return (
-    <main className="mx-auto flex max-w-3xl flex-col gap-6 p-6">
-      <header>
-        <h1 className="text-2xl font-bold text-gray-900">EarningCurve</h1>
-        <p className="text-gray-600">See your growth. Keep your salary private.</p>
-      </header>
+    <div className="min-h-screen bg-slate-50">
+      <Header />
+      <main className="mx-auto grid max-w-6xl grid-cols-1 gap-8 px-6 pb-16 md:grid-cols-2 md:px-10">
+        <div className="flex flex-col gap-6">
+          <div>
+            <h1 className="text-4xl font-extrabold leading-tight text-gray-900">
+              See how your earnings have grown.
+            </h1>
+            <p className="mt-3 text-gray-600">
+              Visualize your career journey. Keep your salary private — we show relative
+              growth, not actual numbers.
+            </p>
+          </div>
 
-      {!hasFirstEntry && (
-        <EntryPrompt title="What was your first paycheck?" onSubmit={addEntry} />
-      )}
-      {hasFirstEntry && !hasCurrentEntry && (
-        <EntryPrompt title="What do you make now?" onSubmit={addEntry} />
-      )}
+          <div className="flex items-start gap-3 rounded-xl bg-white p-4 shadow-sm">
+            <span className="text-xl">🔒</span>
+            <div>
+              <p className="text-sm font-semibold text-gray-900">
+                Your data stays on your device.
+              </p>
+              <p className="text-sm text-gray-500">
+                EarningCurve stores no data. It all runs locally in your browser.
+              </p>
+            </div>
+          </div>
 
-      <SalaryChart
-        entries={entries}
-        projectionGrowthPct={projectionGrowthPct}
-        projectionYears={projectionYears}
-      />
-
-      <StatsCallouts entries={entries} />
-
-      {hasCurrentEntry && (
-        <div className="flex flex-wrap items-center gap-4 rounded-lg border border-gray-200 bg-white p-4 shadow-sm">
-          <label className="flex items-center gap-2 text-sm text-gray-600">
-            Assumed annual growth %
-            <input
-              type="number"
-              value={projectionGrowthPct}
-              onChange={(e) => setProjectionGrowthPct(Number(e.target.value))}
-              className="w-20 rounded border border-gray-300 px-2 py-1"
+          <div className="rounded-xl bg-white p-4 shadow-sm">
+            <TimelineTable
+              entries={entries}
+              onChange={updateEntry}
+              onDelete={deleteEntry}
+              onAdd={addEntry}
             />
-          </label>
-          <label className="flex items-center gap-2 text-sm text-gray-600">
-            Years to project
-            <input
-              type="number"
-              value={projectionYears}
-              onChange={(e) => setProjectionYears(Number(e.target.value))}
-              className="w-20 rounded border border-gray-300 px-2 py-1"
-            />
-          </label>
+          </div>
+
+          <div className="rounded-xl bg-white p-4 shadow-sm">
+            <AdditionalIncomeSection />
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setHasGenerated(true)}
+            className="w-full rounded-xl bg-emerald-600 py-3 text-center text-sm font-semibold text-white hover:bg-emerald-700"
+          >
+            Generate my curve →
+          </button>
         </div>
-      )}
 
-      {hasCurrentEntry && <AddEntryButton onAdd={addEntry} />}
-    </main>
+        <div>
+          {hasGenerated ? (
+            <EarningCurveCard entries={entries} />
+          ) : (
+            <div className="flex h-full min-h-64 items-center justify-center rounded-2xl bg-white p-6 text-center text-sm text-gray-500 shadow-sm">
+              Fill in your timeline and click &ldquo;Generate my curve&rdquo; to see it here.
+            </div>
+          )}
+        </div>
+      </main>
+    </div>
   );
 }
