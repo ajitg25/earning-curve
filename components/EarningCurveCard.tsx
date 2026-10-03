@@ -108,7 +108,7 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
         )}
       </div>
 
-      <div className="mt-6 min-h-72 w-full flex-1">
+      <div className="mt-6 min-h-96 w-full flex-1">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 56, right: 56, left: 56, bottom: 0 }}>
             <defs>
