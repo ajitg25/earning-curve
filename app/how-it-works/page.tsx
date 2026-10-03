@@ -3,9 +3,11 @@ import { HowItWorks } from "@/components/HowItWorks";
 
 export default function HowItWorksPage() {
   return (
-    <div className="min-h-screen bg-sky-50/40">
+    <div className="flex h-screen flex-col overflow-hidden bg-sky-50/40">
       <Header />
-      <HowItWorks />
+      <div className="flex flex-1 items-center justify-center">
+        <HowItWorks />
+      </div>
     </div>
   );
 }

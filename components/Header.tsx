@@ -32,12 +32,12 @@ export function Header() {
           <a href="#examples" className="hover:text-gray-900">Examples</a>
           <a href="#privacy" className="hover:text-gray-900">Privacy</a>
         </nav>
-        <a
-          href="#get-started"
+        <Link
+          href="/"
           className="rounded-full bg-emerald-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-emerald-700"
         >
           Get started
-        </a>
+        </Link>
       </div>
     </header>
   );
