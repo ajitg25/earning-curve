@@ -10,13 +10,7 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Entry, projectForward, sortByYear } from "@/lib/stats";
-
-type ChartPoint = {
-  year: number;
-  actual?: number;
-  projected?: number;
-};
+import { buildChartData, Entry } from "@/lib/stats";
 
 type SalaryChartProps = {
   entries: Entry[];
@@ -37,28 +31,7 @@ export function SalaryChart({
     );
   }
 
-  const sorted = sortByYear(entries);
-  const actualPoints: ChartPoint[] = sorted.map((e) => ({
-    year: e.year,
-    actual: e.amount,
-  }));
-
-  const projection = projectForward(entries, projectionGrowthPct, projectionYears);
-  const bridgePoint: ChartPoint = {
-    year: sorted[sorted.length - 1].year,
-    projected: sorted[sorted.length - 1].amount,
-  };
-  const projectedPoints: ChartPoint[] = [
-    bridgePoint,
-    ...projection.map((p) => ({ year: p.year, projected: p.amount })),
-  ];
-
-  const byYear = new Map<number, ChartPoint>();
-  for (const point of [...actualPoints, ...projectedPoints]) {
-    const existing = byYear.get(point.year) ?? { year: point.year };
-    byYear.set(point.year, { ...existing, ...point });
-  }
-  const data = Array.from(byYear.values()).sort((a, b) => a.year - b.year);
+  const data = buildChartData(entries, projectionGrowthPct, projectionYears);
 
   return (
     <div className="h-64 w-full">

@@ -10,7 +10,7 @@ export function sortByYear(entries: Entry[]): Entry[] {
 }
 
 function pctChangeBetween(prev: number, curr: number): number | null {
-  if (prev === 0) return null;
+  if (prev <= 0) return null;
   return ((curr - prev) / prev) * 100;
 }
 
@@ -30,7 +30,7 @@ export function overallMultiple(entries: Entry[]): number | null {
   const sorted = sortByYear(entries);
   const first = sorted[0];
   const last = sorted[sorted.length - 1];
-  if (first.amount === 0) return null;
+  if (first.amount <= 0) return null;
   return last.amount / first.amount;
 }
 
@@ -63,4 +63,30 @@ export function projectForward(
     result.push({ year: latest.year + i, amount: Math.round(amount) });
   }
   return result;
+}
+
+export type ChartPoint = {
+  year: number;
+  actual?: number;
+  projected?: number;
+};
+
+export function buildChartData(
+  entries: Entry[],
+  projectionGrowthPct: number,
+  projectionYears: number
+): ChartPoint[] {
+  if (entries.length === 0) return [];
+
+  const sorted = sortByYear(entries);
+  const data: ChartPoint[] = sorted.map((e) => ({ year: e.year, actual: e.amount }));
+
+  const projection = projectForward(entries, projectionGrowthPct, projectionYears);
+  const lastActual = sorted[sorted.length - 1];
+  data[data.length - 1] = { ...data[data.length - 1], projected: lastActual.amount };
+  for (const p of projection) {
+    data.push({ year: p.year, projected: p.amount });
+  }
+
+  return data;
 }

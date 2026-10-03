@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   biggestJump,
+  buildChartData,
   Entry,
   overallMultiple,
   projectForward,
@@ -63,6 +64,12 @@ describe("yoyChange", () => {
     expect(result[1].pctChange).toBeNull();
   });
 
+  it("returns null for the step following a negative-amount entry instead of an inverted sign", () => {
+    const entries = [e("a", 2020, -5000), e("b", 2021, 50000)];
+    const result = yoyChange(entries);
+    expect(result[1].pctChange).toBeNull();
+  });
+
   it("sorts by year before computing change", () => {
     const entries = [e("b", 2021, 60000), e("a", 2020, 50000)];
     const result = yoyChange(entries);
@@ -88,6 +95,11 @@ describe("overallMultiple", () => {
 
   it("returns null instead of Infinity when the first amount is zero", () => {
     const entries = [e("a", 2020, 0), e("b", 2024, 50000)];
+    expect(overallMultiple(entries)).toBeNull();
+  });
+
+  it("returns null instead of an inverted sign when the first amount is negative", () => {
+    const entries = [e("a", 2020, -1000), e("b", 2024, 50000)];
     expect(overallMultiple(entries)).toBeNull();
   });
 });
@@ -144,6 +156,39 @@ describe("projectForward", () => {
     expect(result).toEqual([
       { year: 2025, amount: 100000 },
       { year: 2026, amount: 100000 },
+    ]);
+  });
+});
+
+describe("buildChartData", () => {
+  it("returns an empty array when there are no entries", () => {
+    expect(buildChartData([], 5, 3)).toEqual([]);
+  });
+
+  it("keeps one row per actual entry, in year order", () => {
+    const entries = [e("b", 2021, 60000), e("a", 2020, 50000)];
+    const data = buildChartData(entries, 0, 0);
+    expect(data.map((d) => ({ year: d.year, actual: d.actual }))).toEqual([
+      { year: 2020, actual: 50000 },
+      { year: 2021, actual: 60000 },
+    ]);
+  });
+
+  it("does not drop a point when two entries share the same year", () => {
+    const entries = [e("a", 2020, 50000), e("b", 2020, 55000)];
+    const data = buildChartData(entries, 0, 0);
+    const atYear2020 = data.filter((d) => d.year === 2020);
+    expect(atYear2020.map((d) => d.actual)).toEqual([50000, 55000]);
+  });
+
+  it("merges the projection bridge into the last actual point without losing earlier points", () => {
+    const entries = [e("a", 2020, 50000), e("b", 2024, 100000)];
+    const data = buildChartData(entries, 10, 2);
+    expect(data).toEqual([
+      { year: 2020, actual: 50000 },
+      { year: 2024, actual: 100000, projected: 100000 },
+      { year: 2025, projected: 110000 },
+      { year: 2026, projected: 121000 },
     ]);
   });
 });
