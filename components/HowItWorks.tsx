@@ -8,8 +8,8 @@ const STEPS = [
     body: "Starting point, same company, promotion, or switched company: pick whichever fits that year.",
   },
   {
-    title: "Generate your curve",
-    body: "Click \"Generate my curve\" to see your relative earnings growth.",
+    title: "Watch your curve update",
+    body: "Your relative earnings growth updates live as you edit your timeline.",
   },
 ];
 

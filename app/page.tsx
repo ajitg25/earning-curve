@@ -22,16 +22,10 @@ function defaultEntries(): Entry[] {
 export default function Home() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [hasLoaded, setHasLoaded] = useState(false);
-  const [hasGenerated, setHasGenerated] = useState(false);
 
   useEffect(() => {
     const loaded = loadEntries();
-    if (loaded.length > 0) {
-      setEntries(loaded);
-      setHasGenerated(loaded.some((e) => e.amount > 0));
-    } else {
-      setEntries(defaultEntries());
-    }
+    setEntries(loaded.length > 0 ? loaded : defaultEntries());
     setHasLoaded(true);
   }, []);
 
@@ -91,24 +85,10 @@ export default function Home() {
               onAdd={addEntry}
             />
           </div>
-
-          <button
-            type="button"
-            onClick={() => setHasGenerated(true)}
-            className="w-full rounded-xl bg-emerald-600 py-3 text-center text-sm font-semibold text-white hover:bg-emerald-700"
-          >
-            Generate my curve →
-          </button>
         </div>
 
         <div className="h-full">
-          {hasGenerated ? (
-            <EarningCurveCard entries={entries} />
-          ) : (
-            <div className="flex h-full min-h-64 items-center justify-center rounded-2xl bg-white p-6 text-center text-sm text-gray-500 shadow-sm">
-              Fill in your timeline and click &ldquo;Generate my curve&rdquo; to see it here.
-            </div>
-          )}
+          <EarningCurveCard entries={entries} />
         </div>
       </main>
     </>
