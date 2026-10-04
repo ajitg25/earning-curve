@@ -17,7 +17,7 @@ describe("buildShareText", () => {
     expect(text).toBe(
       "My earnings have grown 4.7x since 2020 📈\n\n" +
         "Track your own growth curve, privately, with EarningCurve.\n\n" +
-        "Check yours here:\nhttps://earning-curve.vercel.app/"
+        "Quote with yours here:\nhttps://earning-curve.vercel.app/"
     );
   });
 });
