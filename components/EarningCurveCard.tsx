@@ -1,7 +1,13 @@
 "use client";
 
 import { toPng } from "html-to-image";
-import { useEffect, useRef, useState } from "react";
+import {
+  forwardRef,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import {
   Area,
   AreaChart,
@@ -23,6 +29,10 @@ import {
 
 type EarningCurveCardProps = {
   entries: Entry[];
+};
+
+export type EarningCurveCardHandle = {
+  share: () => Promise<void>;
 };
 
 const BADGE_LABEL: Record<string, string> = {
@@ -94,9 +104,17 @@ function AnnotatedDot(props: {
   );
 }
 
-export function EarningCurveCard({ entries }: EarningCurveCardProps) {
+export const EarningCurveCard = forwardRef<
+  EarningCurveCardHandle,
+  EarningCurveCardProps
+>(function EarningCurveCard({ entries }, ref) {
   const captureRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
+
+  const sorted = entries.length > 0 ? sortByYear(entries) : [];
+  const firstYear = sorted.length > 0 ? sorted[0].year : null;
+  const firstAmount = sorted.length > 0 ? sorted[0].amount : 0;
+  const multiple = firstAmount > 0 ? overallMultiple(entries) : null;
 
   async function generateCardImage(): Promise<string> {
     const node = captureRef.current;
@@ -124,7 +142,7 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
   }
 
   async function handleShare() {
-    if (!captureRef.current || multiple === null) return;
+    if (!captureRef.current || multiple === null || firstYear === null) return;
     const dataUrl = await generateCardImage();
     const shareText = buildShareText(multiple, firstYear);
 
@@ -154,6 +172,8 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
     window.open(buildShareUrl(multiple, firstYear), "_blank", "noopener,noreferrer");
   }
 
+  useImperativeHandle(ref, () => ({ share: handleShare }));
+
   if (entries.length === 0) {
     return (
       <div className="rounded-2xl bg-white p-6 shadow-sm">
@@ -164,9 +184,6 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
       </div>
     );
   }
-
-  const firstYear = sortByYear(entries)[0].year;
-  const firstAmount = sortByYear(entries)[0].amount;
 
   if (firstAmount <= 0) {
     return (
@@ -180,7 +197,6 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
   }
 
   const data = buildRelativeChartData(entries);
-  const multiple = overallMultiple(entries);
   const promotionCount = countByReason(entries, "promotion");
   const switchCount = countByReason(entries, "switched-company");
   const additionalIncomeCount = countByReason(entries, "additional-income");
@@ -306,48 +322,28 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
 
       <div className="flex-1" />
 
-      {multiple !== null && (
-        <div className="mt-6 flex gap-3">
-          <button
-            type="button"
-            onClick={handleShare}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gray-900 py-2.5 text-sm font-semibold text-white hover:bg-gray-800"
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-            </svg>
-            Share on X
-          </button>
-          <button
-            type="button"
-            onClick={handleDownload}
-            className="flex flex-1 items-center justify-center gap-2 rounded-xl border border-gray-300 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
-          >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M12 3v12" />
-              <path d="M7 10l5 5 5-5" />
-              <path d="M5 21h14" />
-            </svg>
-            Download
-          </button>
-        </div>
-      )}
+      <button
+        type="button"
+        onClick={handleDownload}
+        className="mt-6 flex items-center justify-center gap-2 rounded-xl border border-gray-300 py-2.5 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M12 3v12" />
+          <path d="M7 10l5 5 5-5" />
+          <path d="M5 21h14" />
+        </svg>
+        Download
+      </button>
     </div>
   );
-}
+});

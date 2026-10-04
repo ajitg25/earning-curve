@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { EarningCurveCard } from "@/components/EarningCurveCard";
+import { useEffect, useRef, useState } from "react";
+import {
+  EarningCurveCard,
+  EarningCurveCardHandle,
+} from "@/components/EarningCurveCard";
 import { TimelineTable } from "@/components/TimelineTable";
-import { Entry } from "@/lib/stats";
+import { Entry, overallMultiple } from "@/lib/stats";
 import { debounce, loadEntries, saveEntries } from "@/lib/storage";
 
 const debouncedSave = debounce(saveEntries, 300);
@@ -22,6 +25,8 @@ function defaultEntries(): Entry[] {
 export default function Home() {
   const [entries, setEntries] = useState<Entry[]>([]);
   const [hasLoaded, setHasLoaded] = useState(false);
+  const cardRef = useRef<EarningCurveCardHandle>(null);
+  const canShare = overallMultiple(entries) !== null;
 
   useEffect(() => {
     const loaded = loadEntries();
@@ -85,10 +90,29 @@ export default function Home() {
               onAdd={addEntry}
             />
           </div>
+
+          {canShare && (
+            <button
+              type="button"
+              onClick={() => cardRef.current?.share()}
+              className="flex items-center justify-center gap-2 rounded-xl bg-gray-900 py-3 text-sm font-semibold text-white hover:bg-gray-800"
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="currentColor"
+                aria-hidden="true"
+              >
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+              Share on X
+            </button>
+          )}
         </div>
 
         <div className="h-full">
-          <EarningCurveCard entries={entries} />
+          <EarningCurveCard ref={cardRef} entries={entries} />
         </div>
       </main>
     </>
