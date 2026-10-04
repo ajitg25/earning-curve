@@ -12,7 +12,7 @@ import {
   YAxis,
 } from "recharts";
 import { REASON_META } from "@/lib/reasons";
-import { buildShareUrl } from "@/lib/share";
+import { buildShareText, buildShareUrl } from "@/lib/share";
 import {
   buildRelativeChartData,
   countByReason,
@@ -78,21 +78,60 @@ function AnnotatedDot(props: {
 export function EarningCurveCard({ entries }: EarningCurveCardProps) {
   const captureRef = useRef<HTMLDivElement>(null);
 
-  async function handleDownload() {
-    if (!captureRef.current) return;
+  async function generateCardImage(): Promise<string> {
     const node = captureRef.current;
+    if (!node) throw new Error("Card not ready to capture yet");
     const PADDING = 32;
-    const dataUrl = await toPng(node, {
+    return toPng(node, {
       pixelRatio: 2,
       backgroundColor: "#ffffff",
       width: node.offsetWidth + PADDING * 2,
       height: node.offsetHeight + PADDING * 2,
       style: { padding: `${PADDING}px`, boxSizing: "content-box" },
     });
+  }
+
+  function downloadDataUrl(dataUrl: string) {
     const link = document.createElement("a");
     link.download = "earningcurve.png";
     link.href = dataUrl;
     link.click();
+  }
+
+  async function handleDownload() {
+    if (!captureRef.current) return;
+    downloadDataUrl(await generateCardImage());
+  }
+
+  async function handleShare() {
+    if (!captureRef.current || multiple === null) return;
+    const dataUrl = await generateCardImage();
+    const shareText = buildShareText(multiple, firstYear);
+
+    const canShareFiles =
+      typeof navigator !== "undefined" &&
+      "canShare" in navigator &&
+      typeof navigator.canShare === "function";
+
+    if (canShareFiles) {
+      const blob = await (await fetch(dataUrl)).blob();
+      const file = new File([blob], "earningcurve.png", { type: "image/png" });
+      if (navigator.canShare({ files: [file] })) {
+        try {
+          await navigator.share({ files: [file], text: shareText });
+          return;
+        } catch {
+          // User cancelled the native share sheet, or sharing failed --
+          // fall through to the download + X-compose fallback below.
+        }
+      }
+    }
+
+    // Desktop fallback: X's web composer has no way to accept a
+    // pre-attached image via URL, so download the card and open the
+    // pre-filled tweet -- the user attaches the already-downloaded file.
+    downloadDataUrl(dataUrl);
+    window.open(buildShareUrl(multiple, firstYear), "_blank", "noopener,noreferrer");
   }
 
   if (entries.length === 0) {
@@ -240,10 +279,9 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
 
       {multiple !== null && (
         <div className="mt-6 flex gap-3">
-          <a
-            href={buildShareUrl(multiple, firstYear)}
-            target="_blank"
-            rel="noopener noreferrer"
+          <button
+            type="button"
+            onClick={handleShare}
             className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-gray-900 py-2.5 text-sm font-semibold text-white hover:bg-gray-800"
           >
             <svg
@@ -256,7 +294,7 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
               <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
             </svg>
             Share on X
-          </a>
+          </button>
           <button
             type="button"
             onClick={handleDownload}
