@@ -239,7 +239,7 @@ export function TimelineTable({
       </h2>
 
       {entries.length > 0 && (
-        <div className="mb-1 grid grid-cols-[minmax(2.75rem,3.25rem)_minmax(4.5rem,1fr)_minmax(5.5rem,7.5rem)_1.25rem] gap-1.5 px-1 text-xs font-medium text-gray-500 sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3">
+        <div className="mb-1 grid grid-cols-[minmax(2.75rem,3.25rem)_minmax(4.5rem,6rem)_minmax(6rem,1fr)_1.25rem] gap-1.5 px-1 text-xs font-medium text-gray-500 sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3">
           <span>Year</span>
           <span>Income (in K)</span>
           <span>Reason</span>
@@ -253,7 +253,7 @@ export function TimelineTable({
           return (
             <div
               key={entry.id}
-              className="grid grid-cols-[minmax(2.75rem,3.25rem)_minmax(4.5rem,1fr)_minmax(5.5rem,7.5rem)_1.25rem] items-center gap-1.5 sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3"
+              className="grid grid-cols-[minmax(2.75rem,3.25rem)_minmax(4.5rem,6rem)_minmax(6rem,1fr)_1.25rem] items-center gap-1.5 sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3"
             >
               <YearSelect
                 value={entry.year}
