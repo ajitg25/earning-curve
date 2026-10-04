@@ -6,6 +6,7 @@ import {
   EarningCurveCardHandle,
 } from "@/components/EarningCurveCard";
 import { TimelineTable } from "@/components/TimelineTable";
+import { thousandsToAmount } from "@/lib/format";
 import { Entry, overallMultiple } from "@/lib/stats";
 import { debounce, loadEntries, saveEntries } from "@/lib/storage";
 
@@ -18,8 +19,11 @@ function newId() {
 }
 
 function defaultEntries(): Entry[] {
-  const year = new Date().getFullYear();
-  return [{ id: newId(), year, amount: 0, reason: "starting" }];
+  return [
+    { id: newId(), year: 2022, amount: thousandsToAmount(100), reason: "starting" },
+    { id: newId(), year: 2024, amount: thousandsToAmount(200), reason: "promotion" },
+    { id: newId(), year: 2026, amount: thousandsToAmount(400), reason: "same-company" },
+  ];
 }
 
 export default function Home() {
