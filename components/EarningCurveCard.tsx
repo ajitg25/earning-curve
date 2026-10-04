@@ -111,11 +111,32 @@ export const EarningCurveCard = forwardRef<
 >(function EarningCurveCard({ entries }, ref) {
   const captureRef = useRef<HTMLDivElement>(null);
   const isMobile = useIsMobile();
+  const currentYear = new Date().getFullYear();
 
   const sorted = entries.length > 0 ? sortByYear(entries) : [];
-  const firstYear = sorted.length > 0 ? sorted[0].year : null;
   const firstAmount = sorted.length > 0 ? sorted[0].amount : 0;
-  const multiple = firstAmount > 0 ? overallMultiple(entries) : null;
+
+  const pastEntries = sorted.filter((e) => e.year <= currentYear);
+  const futureEntries = sorted.filter((e) => e.year > currentYear);
+
+  const firstYear =
+    pastEntries.length > 0
+      ? pastEntries[0].year
+      : sorted.length > 0
+        ? sorted[0].year
+        : null;
+
+  // Overall growth is deliberately scoped to entries up to the current
+  // year -- future/projected entries get their own "Projected growth"
+  // figure instead of inflating the headline number.
+  const multiple = firstAmount > 0 ? overallMultiple(pastEntries) : null;
+
+  const lastPastEntry = pastEntries[pastEntries.length - 1];
+  const lastFutureEntry = futureEntries[futureEntries.length - 1];
+  const projectedMultiple =
+    lastPastEntry && lastFutureEntry
+      ? overallMultiple([lastPastEntry, lastFutureEntry])
+      : null;
 
   async function generateCardImage(): Promise<string> {
     const node = captureRef.current;
@@ -197,7 +218,6 @@ export const EarningCurveCard = forwardRef<
     );
   }
 
-  const currentYear = new Date().getFullYear();
   const relativeData = buildRelativeChartData(entries);
   const data = relativeData.map((point, i) => {
     const isFuture = point.year > currentYear;
@@ -314,7 +334,9 @@ export const EarningCurveCard = forwardRef<
         <h3 className="mb-3 mt-6 text-sm font-semibold text-gray-900">
           Key highlights
         </h3>
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+        <div
+          className={`grid grid-cols-2 gap-4 ${projectedMultiple !== null ? "sm:grid-cols-5" : "sm:grid-cols-4"}`}
+        >
           <div className="rounded-xl bg-emerald-50 p-4">
             <p className="text-2xl font-bold text-emerald-700">
               {multiple !== null ? `${multiple.toFixed(1)}x` : "—"}
@@ -323,6 +345,16 @@ export const EarningCurveCard = forwardRef<
               Overall growth since {firstYear}
             </p>
           </div>
+          {projectedMultiple !== null && (
+            <div className="rounded-xl bg-indigo-50 p-4">
+              <p className="text-2xl font-bold text-indigo-700">
+                🔮 {projectedMultiple.toFixed(1)}x
+              </p>
+              <p className="text-xs text-gray-600">
+                Projected growth to {lastFutureEntry?.year}
+              </p>
+            </div>
+          )}
           <div className="rounded-xl bg-amber-50 p-4">
             <p className="text-2xl font-bold text-amber-700">
               🏆 {promotionCount}
