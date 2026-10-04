@@ -97,7 +97,7 @@ function YearSelect({ value, min, onChange }: YearSelectProps) {
 
   const currentYear = new Date().getFullYear();
   const lowerBound = Math.min(min ?? currentYear - 30, value);
-  const upperBound = Math.max(currentYear, min ?? currentYear);
+  const upperBound = Math.max(2030, min ?? 2030);
   const years: number[] = [];
   for (let y = lowerBound; y <= upperBound; y++) years.push(y);
 
