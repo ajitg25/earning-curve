@@ -197,7 +197,21 @@ export const EarningCurveCard = forwardRef<
     );
   }
 
-  const data = buildRelativeChartData(entries);
+  const currentYear = new Date().getFullYear();
+  const relativeData = buildRelativeChartData(entries);
+  const data = relativeData.map((point, i) => {
+    const isFuture = point.year > currentYear;
+    const bridgesIntoFuture =
+      !isFuture &&
+      i + 1 < relativeData.length &&
+      relativeData[i + 1].year > currentYear;
+    return {
+      year: point.year,
+      reason: point.reason,
+      actual: isFuture ? undefined : point.multiple,
+      projected: isFuture || bridgesIntoFuture ? point.multiple : undefined,
+    };
+  });
   const promotionCount = countByReason(entries, "promotion");
   const switchCount = countByReason(entries, "switched-company");
   const additionalIncomeCount = countByReason(entries, "additional-income");
@@ -270,17 +284,26 @@ export const EarningCurveCard = forwardRef<
                 }
               />
               <Tooltip
-                formatter={(value) => [
-                  `${Number(value).toFixed(2)}x`,
-                  "Relative earnings",
-                ]}
+                formatter={(value, name) => [`${Number(value).toFixed(2)}x`, name]}
               />
               <Area
                 type="monotone"
-                dataKey="multiple"
+                dataKey="actual"
+                name="Relative earnings"
                 stroke="#059669"
                 strokeWidth={2}
                 fill="url(#earningCurveFill)"
+                dot={<AnnotatedDot compact={isMobile} />}
+                activeDot={{ r: 5 }}
+              />
+              <Area
+                type="monotone"
+                dataKey="projected"
+                name="Projected"
+                stroke="#059669"
+                strokeWidth={2}
+                strokeDasharray="6 4"
+                fill="none"
                 dot={<AnnotatedDot compact={isMobile} />}
                 activeDot={{ r: 5 }}
               />
