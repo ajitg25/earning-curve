@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { REASON_META, REASON_OPTIONS } from "@/lib/reasons";
 import { amountToThousands, formatAmount, thousandsToAmount } from "@/lib/format";
 import { Entry, Reason } from "@/lib/stats";
@@ -62,6 +62,77 @@ function IncomeInput({ amount, onChange }: IncomeInputProps) {
   );
 }
 
+type ReasonSelectProps = {
+  value: Reason;
+  onChange: (reason: Reason) => void;
+};
+
+function ReasonSelect({ value, onChange }: ReasonSelectProps) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [open]);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        aria-label="Reason"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((isOpen) => !isOpen)}
+        className={`flex w-full items-center justify-between gap-1 rounded-lg border border-gray-300 px-2 py-1.5 text-sm font-medium ${REASON_TEXT_COLOR[value]}`}
+      >
+        <span>{REASON_META[value].label}</span>
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="shrink-0 text-gray-400"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <ul
+          role="listbox"
+          className="absolute left-0 right-0 top-full z-20 mt-1 overflow-hidden rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
+        >
+          {REASON_OPTIONS.map((reason) => (
+            <li key={reason} role="option" aria-selected={reason === value}>
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(reason);
+                  setOpen(false);
+                }}
+                className={`block w-full px-3 py-2 text-left text-sm font-medium hover:bg-gray-50 ${REASON_TEXT_COLOR[reason]}`}
+              >
+                {REASON_META[reason].label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTableProps) {
   return (
     <div>
@@ -103,20 +174,10 @@ export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTa
             </div>
             <div className="flex flex-col gap-1 [grid-area:reason]">
               <span className="text-xs text-gray-400 sm:hidden">Reason</span>
-              <select
-                aria-label="Reason"
+              <ReasonSelect
                 value={entry.reason}
-                onChange={(e) =>
-                  onChange(entry.id, { reason: e.target.value as Reason })
-                }
-                className={`rounded-lg border border-gray-300 px-2 py-1.5 text-sm font-medium ${REASON_TEXT_COLOR[entry.reason]}`}
-              >
-                {REASON_OPTIONS.map((reason) => (
-                  <option key={reason} value={reason}>
-                    {REASON_META[reason].label}
-                  </option>
-                ))}
-              </select>
+                onChange={(reason) => onChange(entry.id, { reason })}
+              />
             </div>
             <button
               type="button"
