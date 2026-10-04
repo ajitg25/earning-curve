@@ -68,7 +68,7 @@ export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTa
       <h2 className="mb-3 text-sm font-semibold text-gray-900">Your career timeline</h2>
 
       {entries.length > 0 && (
-        <div className="mb-1 grid grid-cols-[4rem_1fr_11rem_2rem] gap-3 px-1 text-xs font-medium text-gray-500">
+        <div className="mb-1 hidden grid-cols-[4rem_1fr_11rem_2rem] gap-3 px-1 text-xs font-medium text-gray-500 sm:grid">
           <span>Year</span>
           <span>Income (in K)</span>
           <span>Reason</span>
@@ -76,28 +76,30 @@ export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTa
         </div>
       )}
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-3 sm:gap-2">
         {entries.map((entry) => (
           <div
             key={entry.id}
-            className="grid grid-cols-[4rem_1fr_11rem_2rem] items-center gap-3"
+            className="grid grid-cols-[3rem_1fr_1.75rem] items-center gap-x-2 gap-y-2 [grid-template-areas:'year_income_delete'_'reason_reason_reason'] sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3 sm:[grid-template-areas:'year_income_reason_delete']"
           >
             <input
               type="number"
               aria-label="Year"
               value={entry.year}
               onChange={(e) => onChange(entry.id, { year: Number(e.target.value) })}
-              className="w-16 rounded border border-transparent bg-transparent px-1 py-1 text-sm text-gray-900 hover:border-gray-300 focus:border-gray-300 focus:outline-none"
+              className="w-12 rounded border border-transparent bg-transparent px-1 py-1 text-sm text-gray-900 hover:border-gray-300 focus:border-gray-300 focus:outline-none sm:w-16 [grid-area:year]"
             />
-            <IncomeInput
-              amount={entry.amount}
-              onChange={(amount) => onChange(entry.id, { amount })}
-            />
+            <div className="[grid-area:income]">
+              <IncomeInput
+                amount={entry.amount}
+                onChange={(amount) => onChange(entry.id, { amount })}
+              />
+            </div>
             <select
               aria-label="Reason"
               value={entry.reason}
               onChange={(e) => onChange(entry.id, { reason: e.target.value as Reason })}
-              className={`rounded-lg border border-gray-300 px-2 py-1.5 text-sm font-medium ${REASON_TEXT_COLOR[entry.reason]}`}
+              className={`rounded-lg border border-gray-300 px-2 py-1.5 text-sm font-medium [grid-area:reason] ${REASON_TEXT_COLOR[entry.reason]}`}
             >
               {REASON_OPTIONS.map((reason) => (
                 <option key={reason} value={reason}>
@@ -109,7 +111,7 @@ export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTa
               type="button"
               aria-label="Delete entry"
               onClick={() => onDelete(entry.id)}
-              className="text-gray-400 hover:text-red-500"
+              className="text-gray-400 hover:text-red-500 [grid-area:delete]"
             >
               🗑
             </button>
