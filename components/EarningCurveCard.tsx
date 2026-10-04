@@ -1,7 +1,7 @@
 "use client";
 
 import { toPng } from "html-to-image";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Area,
   AreaChart,
@@ -32,35 +32,54 @@ const BADGE_LABEL: Record<string, string> = {
   "additional-income": "Additional income",
 };
 
+function useIsMobile(breakpointPx = 640): boolean {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia(`(max-width: ${breakpointPx - 1}px)`);
+    const update = () => setIsMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, [breakpointPx]);
+
+  return isMobile;
+}
+
 function AnnotatedDot(props: {
   cx?: number;
   cy?: number;
   payload?: { reason: string };
+  compact?: boolean;
 }) {
-  const { cx, cy, payload } = props;
+  const { cx, cy, payload, compact } = props;
   if (cx === undefined || cy === undefined || !payload) return null;
 
   const showBadge = payload.reason !== "same-company";
   const icon = REASON_META[payload.reason as keyof typeof REASON_META]?.icon;
   const label = BADGE_LABEL[payload.reason];
 
+  const badgeWidth = compact ? 70 : 100;
+  const badgeOffsetY = compact ? 24 : 34;
+  const fontSize = compact ? 9 : 11;
+
   return (
     <g>
       {showBadge && label && (
-        <g transform={`translate(${cx}, ${cy - 34})`}>
+        <g transform={`translate(${cx}, ${cy - badgeOffsetY})`}>
           <rect
-            x={-50}
+            x={-badgeWidth / 2}
             y={-14}
-            width={100}
+            width={badgeWidth}
             height={22}
             rx={11}
             fill="white"
             stroke="#e5e7eb"
           />
-          <text x={0} y={1} textAnchor="middle" fontSize={11} fill="#374151">
+          <text x={0} y={1} textAnchor="middle" fontSize={fontSize} fill="#374151">
             {icon} {label}
           </text>
-          <line x1={0} y1={8} x2={0} y2={26} stroke="#d1d5db" strokeWidth={1} />
+          <line x1={0} y1={8} x2={0} y2={18} stroke="#d1d5db" strokeWidth={1} />
         </g>
       )}
       <circle
@@ -77,6 +96,7 @@ function AnnotatedDot(props: {
 
 export function EarningCurveCard({ entries }: EarningCurveCardProps) {
   const captureRef = useRef<HTMLDivElement>(null);
+  const isMobile = useIsMobile();
 
   async function generateCardImage(): Promise<string> {
     const node = captureRef.current;
@@ -166,7 +186,7 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
   const additionalIncomeCount = countByReason(entries, "additional-income");
 
   return (
-    <div className="flex h-full flex-col rounded-2xl bg-white p-6 shadow-sm">
+    <div className="flex h-full flex-col rounded-2xl bg-white p-4 shadow-sm sm:p-6">
       <div ref={captureRef} className="flex flex-col bg-white">
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -193,11 +213,15 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
           )}
         </div>
 
-        <div className="mt-6 h-96 w-full">
+        <div className="mt-6 h-72 w-full sm:h-96">
           <ResponsiveContainer width="100%" height="100%">
             <AreaChart
               data={data}
-              margin={{ top: 56, right: 56, left: 56, bottom: 0 }}
+              margin={
+                isMobile
+                  ? { top: 36, right: 16, left: 8, bottom: 0 }
+                  : { top: 56, right: 56, left: 56, bottom: 0 }
+              }
             >
               <defs>
                 <linearGradient
@@ -212,16 +236,21 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
                 </linearGradient>
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} />
-              <XAxis dataKey="year" tick={{ fontSize: 12 }} />
+              <XAxis dataKey="year" tick={{ fontSize: isMobile ? 10 : 12 }} />
               <YAxis
-                tick={{ fontSize: 12 }}
+                tick={{ fontSize: isMobile ? 10 : 12 }}
                 tickFormatter={(v: number) => `${v}x`}
-                label={{
-                  value: "Relative Earnings",
-                  angle: -90,
-                  position: "insideLeft",
-                  fontSize: 12,
-                }}
+                width={isMobile ? 32 : 60}
+                label={
+                  isMobile
+                    ? undefined
+                    : {
+                        value: "Relative Earnings",
+                        angle: -90,
+                        position: "insideLeft",
+                        fontSize: 12,
+                      }
+                }
               />
               <Tooltip
                 formatter={(value) => [
@@ -235,7 +264,7 @@ export function EarningCurveCard({ entries }: EarningCurveCardProps) {
                 stroke="#059669"
                 strokeWidth={2}
                 fill="url(#earningCurveFill)"
-                dot={<AnnotatedDot />}
+                dot={<AnnotatedDot compact={isMobile} />}
                 activeDot={{ r: 5 }}
               />
             </AreaChart>
