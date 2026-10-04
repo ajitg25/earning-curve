@@ -22,7 +22,8 @@ function parseAmount(raw: string): number {
 }
 
 const REASON_TEXT_COLOR: Record<Reason, string> = {
-  starting: "text-red-700",
+  internship: "text-pink-600",
+  "full-time": "text-red-700",
   "same-company": "text-gray-900",
   promotion: "text-emerald-700",
   "switched-company": "text-violet-700",

@@ -36,7 +36,8 @@ export type EarningCurveCardHandle = {
 };
 
 const BADGE_LABEL: Record<string, string> = {
-  starting: "Start",
+  internship: "Internship",
+  "full-time": "Full-Time",
   promotion: "Promotion",
   "switched-company": "Switched company",
   "additional-income": "Additional income",

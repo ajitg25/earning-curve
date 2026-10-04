@@ -8,7 +8,7 @@ describe("saveEntries / loadEntries", () => {
   });
 
   it("round-trips entries through localStorage", () => {
-    const entries: Entry[] = [{ id: "a", year: 2020, amount: 50000, reason: "starting" }];
+    const entries: Entry[] = [{ id: "a", year: 2020, amount: 50000, reason: "internship" }];
     saveEntries(entries);
     expect(loadEntries()).toEqual(entries);
   });
@@ -39,12 +39,12 @@ describe("saveEntries / loadEntries", () => {
         throw new Error("quota exceeded");
       });
     expect(() =>
-      saveEntries([{ id: "a", year: 2020, amount: 1, reason: "starting" }])
+      saveEntries([{ id: "a", year: 2020, amount: 1, reason: "internship" }])
     ).not.toThrow();
     spy.mockRestore();
   });
 
-  it("backfills a missing reason from a pre-redesign version as starting for the first entry and same-company after", () => {
+  it("backfills a missing reason from a pre-redesign version as internship for the first entry and same-company after", () => {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify([
@@ -53,7 +53,7 @@ describe("saveEntries / loadEntries", () => {
       ])
     );
     expect(loadEntries()).toEqual([
-      { id: "a", year: 2020, amount: 50000, reason: "starting" },
+      { id: "a", year: 2020, amount: 50000, reason: "internship" },
       { id: "b", year: 2021, amount: 60000, reason: "same-company" },
     ]);
   });
@@ -62,13 +62,13 @@ describe("saveEntries / loadEntries", () => {
     window.localStorage.setItem(
       STORAGE_KEY,
       JSON.stringify([
-        { id: "a", year: 2020, amount: 50000, reason: "starting" },
+        { id: "a", year: 2020, amount: 50000, reason: "internship" },
         { id: "b" },
         null,
       ])
     );
     expect(loadEntries()).toEqual([
-      { id: "a", year: 2020, amount: 50000, reason: "starting" },
+      { id: "a", year: 2020, amount: 50000, reason: "internship" },
     ]);
   });
 
@@ -78,7 +78,7 @@ describe("saveEntries / loadEntries", () => {
       JSON.stringify([{ id: "a", year: 2020, amount: 50000, reason: "sabbatical" }])
     );
     expect(loadEntries()).toEqual([
-      { id: "a", year: 2020, amount: 50000, reason: "starting" },
+      { id: "a", year: 2020, amount: 50000, reason: "internship" },
     ]);
   });
 });

@@ -1,7 +1,8 @@
 import { Reason } from "./stats";
 
 export const REASON_META: Record<Reason, { label: string; icon: string }> = {
-  starting: { label: "Starting point", icon: "📍" },
+  internship: { label: "Internship", icon: "🎓" },
+  "full-time": { label: "Full-Time", icon: "🏢" },
   "same-company": { label: "Same company", icon: "" },
   promotion: { label: "Promotion", icon: "🏆" },
   "switched-company": { label: "Switched company", icon: "💼" },
@@ -9,7 +10,8 @@ export const REASON_META: Record<Reason, { label: string; icon: string }> = {
 };
 
 export const REASON_OPTIONS: Reason[] = [
-  "starting",
+  "internship",
+  "full-time",
   "same-company",
   "promotion",
   "switched-company",

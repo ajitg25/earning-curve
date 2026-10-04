@@ -1,5 +1,6 @@
 export type Reason =
-  | "starting"
+  | "internship"
+  | "full-time"
   | "same-company"
   | "promotion"
   | "switched-company"

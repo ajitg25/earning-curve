@@ -3,7 +3,8 @@ import { Entry, Reason } from "./stats";
 export const STORAGE_KEY = "earningcurve.entries";
 
 const VALID_REASONS: Reason[] = [
-  "starting",
+  "internship",
+  "full-time",
   "same-company",
   "promotion",
   "switched-company",
@@ -23,7 +24,7 @@ function normalizeEntry(raw: unknown, index: number): Entry | null {
   const reason = VALID_REASONS.includes(r.reason as Reason)
     ? (r.reason as Reason)
     : index === 0
-      ? "starting"
+      ? "internship"
       : "same-company";
   return { id: r.id, year: r.year, amount: r.amount, reason };
 }

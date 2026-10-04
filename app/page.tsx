@@ -20,7 +20,7 @@ function newId() {
 
 function defaultEntries(): Entry[] {
   return [
-    { id: newId(), year: 2022, amount: thousandsToAmount(100), reason: "starting" },
+    { id: newId(), year: 2022, amount: thousandsToAmount(100), reason: "internship" },
     { id: newId(), year: 2024, amount: thousandsToAmount(200), reason: "promotion" },
     { id: newId(), year: 2026, amount: thousandsToAmount(400), reason: "same-company" },
   ];
