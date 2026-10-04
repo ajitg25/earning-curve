@@ -35,7 +35,6 @@ export function Header() {
         <div className="flex items-center gap-10">
           <nav className="hidden items-center gap-10 text-sm font-medium text-gray-600 md:flex">
             <Link href="/how-it-works" className="hover:text-gray-900">How it works</Link>
-            <a href="#examples" className="hover:text-gray-900">Examples</a>
           </nav>
           <Link
             href="/"
@@ -80,13 +79,6 @@ export function Header() {
           >
             How it works
           </Link>
-          <a
-            href="#examples"
-            onClick={() => setMenuOpen(false)}
-            className="rounded-lg px-3 py-2 hover:bg-gray-50"
-          >
-            Examples
-          </a>
           <Link
             href="/"
             onClick={() => setMenuOpen(false)}
