@@ -67,8 +67,9 @@ export default function Home() {
               See how your earnings have grown.
             </h1>
             <p className="mt-3 text-gray-600">
-              Visualize your career journey. Keep your salary private — we show relative
-              growth, not actual numbers.
+              Visualize your career journey. Keep your salary private.
+              <br />
+              We show relative growth, not actual numbers.
             </p>
           </div>
 
