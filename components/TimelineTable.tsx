@@ -168,7 +168,7 @@ export function TimelineTable({
 
       <div className="flex flex-col gap-2">
         {entries.map((entry, index) => {
-          const minYear = index > 0 ? entries[0].year : undefined;
+          const minYear = index > 0 ? entries[index - 1].year : undefined;
           return (
             <div
               key={entry.id}
