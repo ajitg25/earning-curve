@@ -25,9 +25,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} antialiased`}
     >
-      <body className="bg-sky-50/40">
-        <Header />
-        {children}
+      <body className="flex min-h-screen flex-col bg-sky-50/40">
+        <div className="flex-1">
+          <Header />
+          {children}
+        </div>
         <Footer />
       </body>
     </html>
