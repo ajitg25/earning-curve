@@ -12,8 +12,10 @@ describe("buildShareText", () => {
     expect(buildShareText(4.666666, 2020)).toContain("4.7x");
   });
 
-  it("includes a 'Check your here:' line with an empty link placeholder", () => {
-    expect(buildShareText(4.7, 2020)).toContain("Check your here: ");
+  it("includes a 'Check your here:' line with the site link", () => {
+    expect(buildShareText(4.7, 2020)).toContain(
+      "Check your here: https://earning-curve.vercel.app/"
+    );
   });
 });
 
