@@ -18,7 +18,7 @@ export function Footer() {
           className="flex items-center gap-1.5 hover:text-gray-900"
         >
           <XLogo />
-          Contact us @unfiltered_ajit
+          Contact us
         </a>
       </div>
     </footer>
