@@ -71,6 +71,87 @@ function IncomeInput({ amount, onChange }: IncomeInputProps) {
   );
 }
 
+type YearSelectProps = {
+  value: number;
+  min?: number;
+  onChange: (year: number) => void;
+};
+
+function YearSelect({ value, min, onChange }: YearSelectProps) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function handleClickOutside(e: MouseEvent) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [open]);
+
+  const currentYear = new Date().getFullYear();
+  const lowerBound = Math.min(min ?? currentYear - 30, value);
+  const upperBound = Math.max(currentYear, value);
+  const years: number[] = [];
+  for (let y = lowerBound; y <= upperBound; y++) years.push(y);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        aria-label="Year"
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        onClick={() => setOpen((isOpen) => !isOpen)}
+        className="flex w-full items-center justify-between gap-0.5 rounded border border-transparent bg-transparent px-1 py-1 text-sm text-gray-900 hover:border-gray-300"
+      >
+        <span>{value}</span>
+        <svg
+          width="10"
+          height="10"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="shrink-0 text-gray-400"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </button>
+      {open && (
+        <ul
+          role="listbox"
+          className="absolute left-0 z-20 mt-1 max-h-56 w-20 overflow-y-auto rounded-lg border border-gray-200 bg-white py-1 shadow-lg"
+        >
+          {years.map((year) => (
+            <li key={year} role="option" aria-selected={year === value}>
+              <button
+                type="button"
+                onClick={() => {
+                  onChange(year);
+                  setOpen(false);
+                }}
+                className="block w-full px-3 py-1.5 text-left text-sm text-gray-900 hover:bg-gray-50"
+              >
+                {year}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 type ReasonSelectProps = {
   value: Reason;
   onChange: (reason: Reason) => void;
@@ -158,7 +239,7 @@ export function TimelineTable({
       </h2>
 
       {entries.length > 0 && (
-        <div className="mb-1 grid grid-cols-[2.5rem_1fr_10.5rem_1.25rem] gap-2 px-1 text-xs font-medium text-gray-500 sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3">
+        <div className="mb-1 grid grid-cols-[minmax(2.75rem,3.25rem)_minmax(4.5rem,1fr)_minmax(5.5rem,7.5rem)_1.25rem] gap-1.5 px-1 text-xs font-medium text-gray-500 sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3">
           <span>Year</span>
           <span>Income (in K)</span>
           <span>Reason</span>
@@ -172,20 +253,12 @@ export function TimelineTable({
           return (
             <div
               key={entry.id}
-              className="grid grid-cols-[2.5rem_1fr_10.5rem_1.25rem] items-center gap-2 sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3"
+              className="grid grid-cols-[minmax(2.75rem,3.25rem)_minmax(4.5rem,1fr)_minmax(5.5rem,7.5rem)_1.25rem] items-center gap-1.5 sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3"
             >
-              <input
-                type="number"
-                aria-label="Year"
-                min={minYear}
+              <YearSelect
                 value={entry.year}
-                onChange={(e) => {
-                  const parsed = Number(e.target.value);
-                  const year =
-                    minYear !== undefined ? Math.max(parsed, minYear) : parsed;
-                  onChange(entry.id, { year });
-                }}
-                className="w-10 rounded border border-transparent bg-transparent px-1 py-1 text-sm text-gray-900 hover:border-gray-300 focus:border-gray-300 focus:outline-none sm:w-16"
+                min={minYear}
+                onChange={(year) => onChange(entry.id, { year })}
               />
               <IncomeInput
                 amount={entry.amount}
