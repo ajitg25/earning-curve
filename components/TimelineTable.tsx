@@ -82,36 +82,47 @@ export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTa
             key={entry.id}
             className="grid grid-cols-[3rem_1fr_1.75rem] items-center gap-x-2 gap-y-2 [grid-template-areas:'year_income_delete'_'reason_reason_reason'] sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3 sm:[grid-template-areas:'year_income_reason_delete']"
           >
-            <input
-              type="number"
-              aria-label="Year"
-              value={entry.year}
-              onChange={(e) => onChange(entry.id, { year: Number(e.target.value) })}
-              className="w-12 rounded border border-transparent bg-transparent px-1 py-1 text-sm text-gray-900 hover:border-gray-300 focus:border-gray-300 focus:outline-none sm:w-16 [grid-area:year]"
-            />
-            <div className="[grid-area:income]">
+            <div className="flex flex-col gap-1 [grid-area:year]">
+              <span className="text-xs text-gray-400 sm:hidden">Year</span>
+              <input
+                type="number"
+                aria-label="Year"
+                value={entry.year}
+                onChange={(e) => onChange(entry.id, { year: Number(e.target.value) })}
+                className="w-14 rounded border border-transparent bg-transparent px-1 py-1 text-sm text-gray-900 hover:border-gray-300 focus:border-gray-300 focus:outline-none sm:w-16"
+              />
+            </div>
+            <div className="flex flex-col gap-1 [grid-area:income]">
+              <span className="text-xs text-gray-400 sm:hidden">
+                Income (in K)
+              </span>
               <IncomeInput
                 amount={entry.amount}
                 onChange={(amount) => onChange(entry.id, { amount })}
               />
             </div>
-            <select
-              aria-label="Reason"
-              value={entry.reason}
-              onChange={(e) => onChange(entry.id, { reason: e.target.value as Reason })}
-              className={`rounded-lg border border-gray-300 px-2 py-1.5 text-sm font-medium [grid-area:reason] ${REASON_TEXT_COLOR[entry.reason]}`}
-            >
-              {REASON_OPTIONS.map((reason) => (
-                <option key={reason} value={reason}>
-                  {REASON_META[reason].label}
-                </option>
-              ))}
-            </select>
+            <div className="flex flex-col gap-1 [grid-area:reason]">
+              <span className="text-xs text-gray-400 sm:hidden">Reason</span>
+              <select
+                aria-label="Reason"
+                value={entry.reason}
+                onChange={(e) =>
+                  onChange(entry.id, { reason: e.target.value as Reason })
+                }
+                className={`rounded-lg border border-gray-300 px-2 py-1.5 text-sm font-medium ${REASON_TEXT_COLOR[entry.reason]}`}
+              >
+                {REASON_OPTIONS.map((reason) => (
+                  <option key={reason} value={reason}>
+                    {REASON_META[reason].label}
+                  </option>
+                ))}
+              </select>
+            </div>
             <button
               type="button"
               aria-label="Delete entry"
               onClick={() => onDelete(entry.id)}
-              className="text-gray-400 hover:text-red-500 [grid-area:delete]"
+              className="self-start pt-5 text-gray-400 hover:text-red-500 [grid-area:delete] sm:self-center sm:pt-0"
             >
               🗑
             </button>
