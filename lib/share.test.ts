@@ -11,6 +11,10 @@ describe("buildShareText", () => {
   it("rounds the multiple to one decimal place", () => {
     expect(buildShareText(4.666666, 2020)).toContain("4.7x");
   });
+
+  it("includes a 'Check your here:' line with an empty link placeholder", () => {
+    expect(buildShareText(4.7, 2020)).toContain("Check your here: ");
+  });
 });
 
 describe("buildShareUrl", () => {
