@@ -2,7 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { REASON_META, REASON_OPTIONS } from "@/lib/reasons";
-import { amountToThousands, formatAmount, thousandsToAmount } from "@/lib/format";
+import {
+  amountToThousands,
+  formatAmount,
+  thousandsToAmount,
+} from "@/lib/format";
 import { Entry, Reason } from "@/lib/stats";
 
 type TimelineTableProps = {
@@ -35,7 +39,11 @@ function IncomeInput({ amount, onChange }: IncomeInputProps) {
   const thousands = amountToThousands(amount);
   const [raw, setRaw] = useState(thousands === 0 ? "" : String(thousands));
 
-  const displayValue = focused ? raw : thousands === 0 ? "" : formatAmount(thousands);
+  const displayValue = focused
+    ? raw
+    : thousands === 0
+      ? ""
+      : formatAmount(thousands);
 
   return (
     <div className="flex items-center rounded-lg border border-gray-300 pr-2 focus-within:border-gray-400">
@@ -74,7 +82,10 @@ function ReasonSelect({ value, onChange }: ReasonSelectProps) {
   useEffect(() => {
     if (!open) return;
     function handleClickOutside(e: MouseEvent) {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
         setOpen(false);
       }
     }
@@ -133,10 +144,17 @@ function ReasonSelect({ value, onChange }: ReasonSelectProps) {
   );
 }
 
-export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTableProps) {
+export function TimelineTable({
+  entries,
+  onChange,
+  onDelete,
+  onAdd,
+}: TimelineTableProps) {
   return (
     <div>
-      <h2 className="mb-3 text-sm font-semibold text-gray-900">Your career timeline</h2>
+      <h2 className="mb-3 text-sm font-semibold text-gray-900">
+        Your career timeline
+      </h2>
 
       {entries.length > 0 && (
         <div className="mb-1 grid grid-cols-[2.5rem_1fr_10.5rem_1.25rem] gap-2 px-1 text-xs font-medium text-gray-500 sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3">
@@ -148,36 +166,45 @@ export function TimelineTable({ entries, onChange, onDelete, onAdd }: TimelineTa
       )}
 
       <div className="flex flex-col gap-2">
-        {entries.map((entry) => (
-          <div
-            key={entry.id}
-            className="grid grid-cols-[2.5rem_1fr_10.5rem_1.25rem] items-center gap-2 sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3"
-          >
-            <input
-              type="number"
-              aria-label="Year"
-              value={entry.year}
-              onChange={(e) => onChange(entry.id, { year: Number(e.target.value) })}
-              className="w-10 rounded border border-transparent bg-transparent px-1 py-1 text-sm text-gray-900 hover:border-gray-300 focus:border-gray-300 focus:outline-none sm:w-16"
-            />
-            <IncomeInput
-              amount={entry.amount}
-              onChange={(amount) => onChange(entry.id, { amount })}
-            />
-            <ReasonSelect
-              value={entry.reason}
-              onChange={(reason) => onChange(entry.id, { reason })}
-            />
-            <button
-              type="button"
-              aria-label="Delete entry"
-              onClick={() => onDelete(entry.id)}
-              className="text-gray-400 hover:text-red-500"
+        {entries.map((entry, index) => {
+          const minYear = index > 0 ? entries[0].year : undefined;
+          return (
+            <div
+              key={entry.id}
+              className="grid grid-cols-[2.5rem_1fr_10.5rem_1.25rem] items-center gap-2 sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3"
             >
-              🗑
-            </button>
-          </div>
-        ))}
+              <input
+                type="number"
+                aria-label="Year"
+                min={minYear}
+                value={entry.year}
+                onChange={(e) => {
+                  const parsed = Number(e.target.value);
+                  const year =
+                    minYear !== undefined ? Math.max(parsed, minYear) : parsed;
+                  onChange(entry.id, { year });
+                }}
+                className="w-10 rounded border border-transparent bg-transparent px-1 py-1 text-sm text-gray-900 hover:border-gray-300 focus:border-gray-300 focus:outline-none sm:w-16"
+              />
+              <IncomeInput
+                amount={entry.amount}
+                onChange={(amount) => onChange(entry.id, { amount })}
+              />
+              <ReasonSelect
+                value={entry.reason}
+                onChange={(reason) => onChange(entry.id, { reason })}
+              />
+              <button
+                type="button"
+                aria-label="Delete entry"
+                onClick={() => onDelete(entry.id)}
+                className="text-gray-400 hover:text-red-500"
+              >
+                🗑
+              </button>
+            </div>
+          );
+        })}
       </div>
 
       <button
