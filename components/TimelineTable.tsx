@@ -241,7 +241,7 @@ export function TimelineTable({
       {entries.length > 0 && (
         <div className="mb-1 grid grid-cols-[minmax(2.75rem,3.25rem)_minmax(4.5rem,6rem)_minmax(6rem,1fr)_1.25rem] gap-1.5 px-1 text-xs font-medium text-gray-500 sm:grid-cols-[4rem_1fr_11rem_2rem] sm:gap-3">
           <span>Year</span>
-          <span>Income (in K)</span>
+          <span>Monthly Income</span>
           <span>Reason</span>
           <span />
         </div>

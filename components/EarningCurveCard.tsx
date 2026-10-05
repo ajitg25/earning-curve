@@ -13,7 +13,6 @@ import {
   AreaChart,
   CartesianGrid,
   ResponsiveContainer,
-  Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
@@ -302,9 +301,6 @@ export const EarningCurveCard = forwardRef<
                         fontSize: 12,
                       }
                 }
-              />
-              <Tooltip
-                formatter={(value, name) => [`${Number(value).toFixed(2)}x`, name]}
               />
               <Area
                 type="monotone"
